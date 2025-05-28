@@ -31,6 +31,8 @@ Refer to the [Using psQTL](https://github.com/zkstewart/psQTL/wiki/Using-psQTL) 
 
 Refer to the [Example analysis pipeline](https://github.com/zkstewart/psQTL/wiki/Example-analysis-pipeline) to see a mock analysis and how the different options of psQTL can be used to identify results.
 
+Refer to the [About segregation statistics](https://github.com/zkstewart/psQTL/wiki/About-segregation-statistics) page for information on the statistics that psQTL uses for prediction QTLs.
+
 # Planned features implementation
 Several features are half-implemented or are planned for future implementation. These include:
 1. Reporting of genes proximal to QTLs
