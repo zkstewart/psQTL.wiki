@@ -1,4 +1,23 @@
 # Things to do before running psQTL
+## Format a metadata file
+psQTL requires you to format a metadata file as a tab-delimited text file (.TSV) with **two columns** and **no header**. See a mock example below.
+
+```
+sample1	bulk1
+sample2	bulk1
+sample3	bulk2
+sample4	bulk2
+```
+
+The left column must contain your sample identifiers, with the right column indicating which *bulk* the sample belongs to with the possible options being *bulk1* or *bulk2*. It doesn't matter which phenotype is labelled as *bulk1* or *bulk2* as this will not influence your results. For example, it doesn't matter if your *bulk1* is disease-resitant and *bulk2* is disease-susceptible or vice versa. You just need to partition your samples into two populations.
+
+For the sample identifiers, if you are providing BAM files for psQTL to analyse and call variants from, you should ensure that the start of each file begins with that sample identifier and is immediately followed by a consistent file suffix. For a sample termed `sample1`, you should ensure that you have a BAM file that looks like `sample1{bamSuffix}` where `{bamSuffix}` is provided on the command line using the `--bamSuffix` option.
+
+If you've provided a VCF file, then these sample identifiers should be the same as found in your VCF header line that begins with `#CHROM`.
+
+You *can* provide a metadata file that *doesn't exactly match* your VCF or BAM files. If you do so, the VCF filtering will only consider the samples contained within your metadata file, and results produced by `psQTL_proc.py` will only use the indicated samples when calculating the segregation statistics. However, I think you should avoid doing so unless you're intentionally using this mechanism to filter your results. The program will warn you when there's a discrepancy.
+
+# Running psQTL_prep.py
 ## Directory setup
 For any psQTL analysis, you must first *initialise* a working directory like:
 
@@ -10,25 +29,6 @@ Using the *initialise* function, or when using the *call* or *depth* functions a
 
 BAM files can be produced using any conventionally applied process of mapping reads to a genome, so long as they are sorted appropriately i.e., by coordinates. And any valid VCF file with genotype (GT) values should be acceptable.
 
-## Format a metadata file
-The metadata file is a tab-delimited text file (.TSV) with **two columns** and **no header**. See a mock example below.
-
-```
-sample1		bulk1
-sample2		bulk1
-sample3		bulk2
-sample4		bulk2
-```
-
-The left column must contain your sample identifiers, with the right column indicating which *bulk* the sample belongs to with the possible options being *bulk1* or *bulk2*. It doesn't matter which phenotype is labelled as *bulk1* or *bulk2* as this will not influence your results. For example, it doesn't matter if your *bulk1* is disease-resitant and *bulk2* is disease-susceptible or vice versa. You just need to partition your samples into two populations.
-
-For the sample identifiers, if you've provided BAM files you should ensure that the start of each file begins with that sample identifier and is immediately followed by a consistent file suffix. For a sample termed `sample1`, you should ensure that you have a BAM file that looks like `sample1{bamSuffix}` where `{bamSuffix}` is provided on the command line using the `--bamSuffix` option.
-
-If you've provided a VCF file, then these sample identifiers should be the same as found in your VCF header line that begins with `#CHROM`.
-
-You *can* provide a metadata file that *doesn't exactly match* your VCF or BAM files. If you do so, the VCF filtering will only consider the samples contained within your metadata file, and results produced by `psQTL_proc.py` will only use the indicated samples when calculating the segregation statistics. However, I think you should avoid doing so unless you're intentionally using this mechanism to filter your results. The program will warn you when there's a discrepancy.
-
-# Running psQTL_prep.py
 ## Calling small variants
 Variant calling is optionally assisted through the `psQTL_prep.py call` function. It automates a process involving *bcftools mpileup* followed by *bcftools call* with variant normalisation steps involving *bcftools norm* and *vt decompose_blocksub*.
 
