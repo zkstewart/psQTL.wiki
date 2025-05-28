@@ -1,7 +1,7 @@
 # Euclidean Distance for QTL segregation
 Euclidean distance (ED) is a measure of variant segregation that appears to outperform similar metrics including delta SNP or Gprime \[1\]. It has been mathematically formulated as:
 
-<img src="https://raw.githubusercontent.com/wiki/zkstewart/psQTL/images/ed_formula.png" alt="Euclidean Distance summation formula" width=400 >
+<img src="https://raw.githubusercontent.com/wiki/zkstewart/psQTL/images/ed_formula.png" alt="Euclidean Distance summation formula" width=600 >
 
 The resulting value provides an indication of how much the two bulks differ at each variant or CNV, with large ED values indicating more segregation and values of `0` indicating an identical allele frequency between the two bulks. It is agnostic to parent sample genotyping as well as whether variants are biallellic or multiallelic. It is hence capable of working with datasets flexibly and considering variants that other software may filter out.
 
