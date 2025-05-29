@@ -48,6 +48,16 @@ pip install setuptools
 pip install ncls
 ```
 
+# Installing R prerequisites
+
+If you intend to use the sPLS-DA functionality of psQTL, you will also need to have an R installation. R version 4.5 was used during development, and hence it is recommended that you have a version at least this recent. The below commands should set R up for you automatically.
+
+```
+conda install r-base
+Rscript -e 'install.packages(c("argparser", "BiocManager"), repos="https://cloud.r-project.org")'
+Rscript -e 'BiocManager::install("mixOmics")'
+```
+
 # Obtaining psQTL
 
 Now that you have an environment ready to run psQTL, we need to obtain the software. You can do that by going to a location you'd like to store psQTL's code, then cloning the repository like:
