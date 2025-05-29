@@ -37,8 +37,8 @@ Refer to the [About segregation statistics](https://github.com/zkstewart/psQTL/w
 Several features are half-implemented or are planned for future implementation. These include:
 1. Reporting of genes proximal to QTLs
 2. Automatic assignment of samples to bulks to optimise segregation statistics
-    2.1 This may be useful to identify potential phenotyping error, or discover latent QTLs in existing sequenced populations where the segregating trait was never phenotyped
+    1. This may be useful to identify potential phenotyping error, or discover latent QTLs in existing sequenced populations where the segregating trait was never phenotyped
 3. Potential new segregation statistic(s) which rely upon both parents' sequencing being available
-    3.1 This may provide greater statistical power in instances where parents are known
+    1. This may provide greater statistical power in instances where parents are known
 
 The author is also open to suggestions for features which may be useful. Feel free to open issues in this repository to provide such suggestions, although keep in mind that there is no guarantee any suggestion will be acted upon especially if it would be time consuming.
