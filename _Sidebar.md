@@ -3,3 +3,4 @@
 * [Using psQTL](Using-psQTL)
 * [About the segregation statistics](About-segregation-statistics)
 * [Example analysis pipeline](Example-analysis-pipeline)
+* [FAQs](FAQs)

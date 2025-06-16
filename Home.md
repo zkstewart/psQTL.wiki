@@ -33,10 +33,12 @@ Refer to the [Example analysis pipeline](https://github.com/zkstewart/psQTL/wiki
 
 Refer to the [About segregation statistics](https://github.com/zkstewart/psQTL/wiki/About-segregation-statistics) page for information on the statistics that psQTL uses for prediction QTLs.
 
+Refer to the [FAQs](https://github.com/zkstewart/psQTL/wiki/FAQs) page for answers to previously asked questions.
+
 # Planned features implementation
 Several features are half-implemented or are planned for future implementation. These include:
 1. Reporting of genes proximal to QTLs
-2. Automatic assignment of samples to bulks to optimise segregation statistics
+2. Automatic assignment of samples to groups to optimise segregation statistics
     1. This may be useful to identify potential phenotyping error, or discover latent QTLs in existing sequenced populations where the segregating trait was never phenotyped
 3. Potential new segregation statistic(s) which rely upon both parents' sequencing being available
     1. This may provide greater statistical power in instances where parents are known

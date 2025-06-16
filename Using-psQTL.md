@@ -29,10 +29,21 @@ Using the *initialise* function, or when using the *call* or *depth* functions a
 
 BAM files can be produced using any conventionally applied process of mapping reads to a genome, so long as they are sorted appropriately i.e., by coordinates. And any valid VCF file with genotype (GT) values should be acceptable.
 
+## Inputting your own VCF with called variants
+If you do not want to leave variant calling to psQTL's automatic system (detailed below), you can produce your own VCF using any variant calling pipeline. If your samples are not diploid, you *must* call variants yourself, as psQTL's automatic system is only designed to handle diploidy.
+
+Specifying your own VCF file can be done like:
+
+`python /location/of/psQTL_prep.py initialise -d /location/to/run/the/analysis --fvcf yourfile.vcf`
+
+**All downstream psQTL processes are compatible with any level of ploidy**, with a notable exception that some segregation statistics are only capable of handling even number ploidy levels (e.g., diploid or tetraploid, but not triploid). You can still use the standard Euclidean distance statistic in these instances.
+
 ## Calling small variants
 Variant calling is optionally assisted through the `psQTL_prep.py call` function. It automates a process involving *bcftools mpileup* followed by *bcftools call* with variant normalisation steps involving *bcftools norm* and *vt decompose_blocksub*.
 
 The options you'll need to specify to allow this to occur are:
+- The ploidy level of your samples with the `-p` argument.
+  - Note that ***only diploidy is supported with variant calling***, and any value other than `2` here will be rejected.
 - BAM files or directories containing BAM files through `--bam`.
 - A BAM suffix through `--bamSuffix`.
   - Directories provided to `--bam` will be checked for files ending with this suffix, and will be included in the analysis.
@@ -41,21 +52,26 @@ The options you'll need to specify to allow this to occur are:
 
 Variant calling will produce a raw and filtered VCF file with standard formatting for downstream analysis.
 
-## Predicting deletions / CNVs
-Deletion prediction is optionally assisted through the `psQTL_prep.py depth` function. It automates a process involving *samtools depth* from which position depth values are summed within non-overlapping window regions. The median depth value of each chromosome within each sample is determined, and the depth of each window is divided by that value to give the median-normalised depth. Regions without deletions will have a median-normalised depth of `1`, hemizygous deletion will appear as approximately `0.5`, and homozygous deletion will have a value of approximately `0`.
+## Predicting CNVs
+Copy number variant (CNV) prediction is optionally assisted through the `psQTL_prep.py depth` function. It automates a process involving *samtools depth* from which position depth values are summed within non-overlapping window regions. The median depth value of each chromosome within each sample is determined, and the depth of each window is divided by that value to give the median-normalised depth. Using this method, regions without CNV will have a median-normalised depth of `1`. Deletions appear as values lower than `1`, with a hemizygous deletion in a diploid appearing as `0.5` for example, and complete deletion will have a value of approximately `0`. Alternatively, duplications register as additional allele numbers for each approximate `1 / ploidy` increase in this value.
 
 The options you'll need to specify to allow this to occur are:
+- The ploidy level of your samples with the `-p` argument.
+  - Unlike with variant calling, ***any level of ploidy is supported when calling CNVs***.
 - The `--bam` and `--bamSuffix` arguments; see notes in [Calling small variants](#calling-small-variants) above.
 - The window size to sum read alignments within using `--windowSize`.
   - We ideally want to pick a size that isn't *too small* and hence subject to bias from random data variations, but also not *too big* such that real deletions get hidden by their adjacent non-deleted regions.
-  - The recommended size of `1000` should balance these goals.
+  - The recommended size of `1000` should balance these goals when working with WGS.
+  - For sequencing which generates data unevenly across the genome (e.g., exome or DArT sequencing) consider increasing this value to `10000` or higher.
 
-The deletion prediction will produce a VCF-*like* file. It does not contain the normal information fields that a true VCF has, but it conforms to VCF styling from the `#CHROM` line onwards albeit with dummy values used for the `REF` and `ALT` fields. Genotypes are encoded as `0/0` for homozygous non-deletion, `0/1` for hemizygous deletion, and `1/1` for homozygous deletion.
+The deletion prediction will produce a VCF-*like* file. It does not contain the normal information fields that a true VCF has, but it conforms to VCF styling from the `#CHROM` line onwards albeit with dummy values used for the `REF` and `ALT` fields. Each sample will have a `GT` value, whose summed value equals the median-normalised allele copy number. Non-CNV regions will have a summed value equal to their ploidy level e.g., a diploid will show a value of `1/1` whereas a tetraploid would instead appear as `1/1/1/1`.
 
 # Running psQTL_proc.py
 The variant calls or deletion predictions are **proc**essed with the `psQTL_proc.py` script. When using this script, you can calculate the Euclidean distance (ED) between population genotypes with `psQTL_proc.py ed`. You can also choose to run Sparse Partial Least Squares Discriminant Analysis (sPLS-DA) with `psQTL_proc.py splsda`. For details about the statistics underlying ED and sPLS-DA analyses, see [the wiki page detailing these statistics](https://github.com/zkstewart/psQTL/wiki/About-segregation-statistics) for details. Such information is important to consider if you intend to alter default parameters, although these defaults should be suitable on most analyses and hence not require your intervention.
 
 Additionally, you can specify whether you want to assess small variants (`-i call`), deletions or CNVs (`-i depth`), or both (`-i call depth`). When performing `splsda`, choosing both will perform an additional *results integration* step which considers results predicted from both `call` and `depth`.
+
+Ploidy values do not need to be specified here or in any subsequent parts of psQTL, as this is inferred based on the formatting of the variant call VCF and CNV VCF-*like* files.
 
 ## Calculating Euclidean Distance for QTL segregation
 The Euclidean distance (ED) between bulks for each variant is computed via `psQTL_proc.py ed`. Default parameters are recommended for this analysis.
@@ -68,7 +84,7 @@ The output file is in TSV format, with six columns denoted by a header row. Thes
 - variant
   - A simple description of what type of variant is being described: 'snp' or 'indel'
 - bulk1_alleles
-  - The number of diploid alleles which were genotyped at this position for the samples belonging to bulk 1. Since this program assumes diploidy, this is equivalent to `number of genotyped individuals * 2`
+  - The number of alleles which were genotyped at this position for the samples belonging to bulk 1. Since this program assumes diploidy, this is equivalent to `number of genotyped individuals * 2`
 - bulk2_alleles
   - As above, but for bulk 2.
 - euclideanDistance
