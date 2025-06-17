@@ -1,0 +1,50 @@
+# An example plot - same data, different plot type
+<img src="https://raw.githubusercontent.com/wiki/zkstewart/psQTL/images/circos_and_horizontal_plot.png" alt="The same dataset visualised by psQTL in Circos and horizontal format" width=900 >
+
+# Plot interpretation
+The main results for interrogation from psQTL come in the form of its plots. Each plot can represent a huge amount of data relating to your species' entire genome, or just local regions.
+
+As an overall philosophy, psQTL aims to represent QTLs as *peaks* in segregation statistics. If you have a segregating QTL in your population, you should ***see*** where it is located based on peaks in your Euclidean distance (ED) or Balanced Accuracy (BA), or where sPLS-DA has selected SNPs and/or CNVs.
+
+## Scatter plot
+Scatter plots are used to annotate several details on your plots, which includes:
+1. The ED of individual 'call' variants or 'depth' CNVs as red dots.
+2. The 'call' variants or 'depth' CNVs that were *selected* by sPLS-DA when analysing each dataset ('call' and 'depth') separately; shown as yellow diamonds.
+3. The 'call' variants and 'depth' CNVs' that were chosen a second time during sPLS-DA *integration* of the two datasets; shown as green diamonds.
+
+QTLs are expected to appear as having higher ED values than non-QTL regions. With default settings, the highest value attainable is an ED of `4` for perfect segregation of alleles/genotypes between groups.
+
+QTLs are also expected to correspond to locations where SNPs and/or CNVs have been selected or integrated by sPLS-DA.
+
+## Line plot
+Line plots are also used to annotate details which include:
+1. The Weighted Moving Average (WMA) of the Euclidean distance for 'call' variants or 'depth' CNVs as a blue line.
+2. The WMA of the BA of sPLS-DA's ability to predict which group a sample belongs to, as calculated within genomic regions; shown as a purple line.
+
+QTLs are expected to appear as having higher ED and/or BA values than non-QTL regions. The highest value attainable for BA is a value of `1` indicating that sPLS-DA was able to perfectly predict which group each sample belonged to based on their alleles/genotypes.
+
+## Coverage plot
+Coverage plots are used to visualise how the median-normalised coverage differs between your two groups. You can also individually plot up to 3 samples to see how their coverage compares to the groups. The median-normalised coverage values are how CNVs are predicted, and hence you can visually corroborate these results and also see whether it's likely that a deletion or duplication exists in one group relative to the other. See the [About segregation statistics](https://github.com/zkstewart/psQTL/wiki/About-segregation-statistics#median-normalised-coverage-for-cnv-prediction) page for more details.
+
+As way of example, see the plot below. The peak in ED statistics corresponds to regions where group 1's coverage value increases relative to what we see for group 2. We could interpret this as there being duplications in group 1, and/or deletions in group 2; regardless, we have more allele copies in group 1 relative to group 2. In the centre, we see a region with a high amount of variability within each group. That variability contributes to the segregation statistic being low, since no clear trend exists.
+
+<img src="https://raw.githubusercontent.com/wiki/zkstewart/psQTL/images/coverage_example_plot.png" alt="A horizontal plot showing the Euclidean distance in the top row, and coverage data in the second, bottom row" width=600 >
+
+Note that coverage plots can quickly become illegible as your plotted region size increases. As such, coverage plots are best performed in combination with the `--regions` option when viewing a *zoomed in* region of the genome.
+
+## Gene plot
+Gene plots are used to visually contextualise QTL regions with respect to possible candidate genes which occur in those regions. Genes can be plotted in Circos or horizontal layout, with an example of the same set of genes visualised in both styles shown below.
+
+<img src="https://raw.githubusercontent.com/wiki/zkstewart/psQTL/images/gene_example_plot.png" alt="The same set of genes visualised by psQTL in Circos and horizontal format" width=600 >
+
+Horizontal plots provide a richer visualisation of the gene, including its intron-exon structure and the gene ID. Exons are coloured in blue, and CDS are coloured in orange, with CDS as the top 'layer' in the plot. Hence, when you see blue colour, you're likely looking at UTR since the CDS region isn't overlapping it.
+
+Note that gene plots, just like coverage plots, can quickly become illegible as plotted region size increases.
+
+## Horizontal versus Circos plots
+As you've seen in a few examples, horizonal and Circos are plotting the same data, albeit with some differences in how genes are displayed. You should experiment with the type of visualisation that best suits your data.
+
+However, as a point of advice: Circos plots are best for visualising whole-genome scale results, where you should omit the coverage and gene plot data. Your *zoomed in* regions can then be plotted horizontally with the coverage and/or gene data to better interpret any CNV variant(s) and to locate potential candidate genes.
+
+# Euclidean distance and sPLS-DA result interpretation
+See the [About segregation statistics](https://github.com/zkstewart/psQTL/wiki/About-segregation-statistics) page for help with interpreting these results.

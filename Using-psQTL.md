@@ -53,7 +53,7 @@ The options you'll need to specify to allow this to occur are:
 Variant calling will produce a raw and filtered VCF file with standard formatting for downstream analysis.
 
 ## Predicting CNVs
-Copy number variant (CNV) prediction is optionally assisted through the `psQTL_prep.py depth` function. It automates a process involving *samtools depth* from which position depth values are summed within non-overlapping window regions. The median depth value of each chromosome within each sample is determined, and the depth of each window is divided by that value to give the median-normalised depth. Using this method, regions without CNV will have a median-normalised depth of `1`. Deletions appear as values lower than `1`, with a hemizygous deletion in a diploid appearing as `0.5` for example, and complete deletion will have a value of approximately `0`. Alternatively, duplications register as additional allele numbers for each approximate `1 / ploidy` increase in this value.
+Copy number variant (CNV) prediction is optionally assisted through the `psQTL_prep.py depth` function. It automates a process involving *samtools depth* from which position depth values are summed within non-overlapping window regions. The median depth value of each chromosome within each sample is determined, and the depth of each window is divided by that value to give the median-normalised depth. See the [About segregation statistics](https://github.com/zkstewart/psQTL/wiki/About-segregation-statistics#median-normalised-coverage-for-cnv-prediction) page for more details.
 
 The options you'll need to specify to allow this to occur are:
 - The ploidy level of your samples with the `-p` argument.
@@ -64,7 +64,7 @@ The options you'll need to specify to allow this to occur are:
   - The recommended size of `1000` should balance these goals when working with WGS.
   - For sequencing which generates data unevenly across the genome (e.g., exome or DArT sequencing) consider increasing this value to `10000` or higher.
 
-The CNV prediction will produce a VCF-*like* file. It does not contain the normal information fields that a true VCF has, but it conforms to VCF styling from the `#CHROM` line onwards albeit with dummy values used for the `REF` and `ALT` fields. Each sample will have a `GT` value, whose summed value equals the median-normalised allele copy number. Non-CNV regions will have a summed value equal to their ploidy level e.g., a diploid will show a value of `1/1` whereas a tetraploid would instead appear as `1/1/1/1`.
+The CNV prediction will produce a VCF-*like* file. It does not contain the normal information fields that a true VCF has, but it conforms to VCF styling from the `#CHROM` line onwards albeit with dummy values used for the `REF` and `ALT` fields. 
 
 # Running psQTL_proc.py
 The variant calls or CNV predictions are **proc**essed with the `psQTL_proc.py` script. When using this script, you can calculate the Euclidean distance (ED) between population genotypes with `psQTL_proc.py ed`. You can also choose to run Sparse Partial Least Squares Discriminant Analysis (sPLS-DA) with `psQTL_proc.py splsda`. For details about the statistics underlying ED and sPLS-DA analyses, see [the wiki page detailing these statistics](https://github.com/zkstewart/psQTL/wiki/About-segregation-statistics) for details. Such information is important to consider if you intend to alter default parameters, although these defaults should be suitable on most analyses and hence not require your intervention.
@@ -130,6 +130,8 @@ The `psQTL_[call/depth].selected.tsv` file has columns including:
   - This refers to the sign of the original loading value before it had its absolute value taken.
   - *Left* refers to a negative sign, and *Right* refers to a positive sign.
 
+Note that none of the `stability`, `abs_loading`, or `direction` values are considered by psQTL. They are provided for manual inspection only, but may be used in subsequent psQTL updates if that would benefit the interpretation of results.
+
 If you run `psQTL_proc.py splsda -i call depth`, an additional step of *results integration* will occur and give rise to the `psQTL_integrative.selected.tsv` file. This has all the same columns as the previously mentioned, but is also includes:
 
 - type
@@ -143,7 +145,7 @@ As with the ED results files, these are not necessarily intended for manual inve
 
 Similarly, you can plot ED and/or sPLS-DA results with `-m ed splsda`.
 
-The types of plots to produce (using `-p`) can be configured as being one or more of the below options:
+The types of plots to produce (using `-p`) can be configured as being **one or more** of the below options:
 - `line` plot
   - The line plot shows ED or BER (adjusted to be Balanced Accuracy instead) values across the genome, which can help to visualise peaks or troughs in segregation statistics.
   - The `--wma` option controls how much smoothing is applied using a Weighted Moving Average of the segregation statistic.
@@ -158,6 +160,8 @@ The types of plots to produce (using `-p`) can be configured as being one or mor
   - The genes plot shows the location of gene models within plotted regions. It may help to identify which genes occur in regions where segregation statistics peak or trough.
   - If choosing to make this plot, you must also use the `--annotation` to input a GFF3 file containing annotations to be parsed and presented.
 
+If you specify both `line` and `scatter`, the line will be presented atop the scatter points in the same row/track of the plot. And as mentioned, you can specify multiple plot types to produce a single figure where all are presented with a common X-axis to allow visual identification of regions where different statistics behave similarly.
+
 Importantly, you can raise ED values to a power using `--power`. By default the power value is `4` which helps to minimise noise and amplify signal.
 
 Plotting can be done on all chromosomes, on a selection of one or more specified chromosomes, or in bounded regions within specified chromosomes using the `--regions` option. For example:
@@ -168,13 +172,19 @@ Plotting can be done on all chromosomes, on a selection of one or more specified
 Variants can be filtered at this stage to allow for exploration of important trends. Specifically, the proportion of variants which are allowed to be ungenotyped in each group is controlled by `--missing`.
 - This value can range from `0` (0% are allowed to be missing; **strict**) to `1` (100% are allowed to be missing; **relaxed**) with the default recommendation being `0.5`.
 - If you specify a value of `0.5`, then we will filter out a variant if it's missing (i.e., hasn't been genotyped) in more than 50% of the samples in **either group**. Hence, if a variant has no samples genotyped (100% missing) in group 1, regardless of what we see in group 2, we will omit the variant from results plotting.
+- This filtering is *very important* to ensure that segregation results are not arising from comparison of a single sample in (e.g.,) `group 1` when compared to all samples in `group 2`. Hence, you should leave this at `0.5` or even consider making it more strict if you have small group sizes.
 
 ## Plot styles
-Plots can be produced in horizontal layout, or in Circos style using `-s horizontal` or `-s circos`, respectively. Data is presented similarly in either style, with the main difference being how gene models are displayed. Specifically, Circos plots will simply show the location of gene models. Horizontal plots instead show the exon-intron structure of genes, and indicate the gene model name.
+Plots can be produced in horizontal layout with `-s horizontal` or in Circos style using `-s circos`. Data is presented similarly in either style, with the main difference being how gene models are displayed. Specifically, Circos plots will simply show the location of gene models. Horizontal plots instead show the exon-intron structure of genes, and indicate the gene model name.
 
 Because of these behaviours, a suggested approach is to:
 1. Using `-s circos` to produce chromosome-wide plots which will allow you to visualise where QTL(s) are likely to reside. You can then,
 2. Use `-s horizontal` alongside `--regions` to produce zoomed-in plots of QTL regions.
+
+## Tips for producing good plots
+The `coverage` plot type is best visualised in zoomed-in genomic regions, rather than across the whole genome. This is especially true when using a small window size like the default of `1000`.
+
+The same is true for the `genes` plot type, which may only be legible when plotted within zoomed-in regions. At a whole-genome level, gene models are too small to be usefully visualised.
 
 ## Reporting gene proximity
 This functionality is half-implemented and will come in a future psQTL update.

@@ -23,6 +23,9 @@ psQTL does not enforce any experimental design, and so you can theoretically inp
 # Can psQTL handle heterozygous organisms?
 Yes, psQTL can work with data coming from a heterozygous organism. No calculations being performed by psQTL make any assumptions regarding heterozygosity. All psQTL aims to do is compare the allele or genotype frequency between two groups and locate variants where this frequency is **biased**, such as the variant occurs more often in one group than another. Non-QTL regions are expected to show little to no bias in that frequency, whereas QTL regions will show a greater degree of bias. That principle holds true regardless of heterozygosity level.
 
+# I already have my own VCF of variant calls. Can psQTL analyse this?
+Yes, as detailed [above](https://github.com/zkstewart/psQTL/wiki/FAQs#is-psqtl-suitable-for-my-polyploid-organism), psQTL is capable of accepting your own custom VCF, so long as it conforms to the normal formatting of a VCF file.
+
 # Does psQTL expect data to originate from WGS, or can I use exome or DArT sequencing?
 psQTL operates agnostically to sequencing technology type, and as such any type of data is suitable. However, if you are working with sequencing types like exome or DArT sequencing which are not evenly distributed throughout the genome, you may want to change how CNV prediction occurs.
 
