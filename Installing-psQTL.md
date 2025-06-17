@@ -54,7 +54,7 @@ If you intend to use the sPLS-DA functionality of psQTL, you will also need to h
 
 ```
 conda install r-base
-Rscript -e 'install.packages(c("argparser", "BiocManager"), repos="https://cloud.r-project.org")'
+Rscript -e 'install.packages(c("argparser", "BiocManager", "dplyr"), repos="https://cloud.r-project.org")'
 Rscript -e 'BiocManager::install("mixOmics")'
 ```
 

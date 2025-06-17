@@ -1,7 +1,5 @@
-# You refer to 'bulk' and 'group' synonymously - what do you mean?
-In a typical bulked segregant analysis (BSA), we consider the two *groups* with divergent phenotypes to be *bulks* primarily because the method of sequencing occurs by producing a *bulked* DNA sample. For a per sample segregant analysis (PSA), no bulking occurs. Hence, we should simply refer to there being two *groups* that are being compared in PSA.
-
-However, the terminology of BSA is widely adopted, and I occasionally find myself referring to these two *groups* as being *bulks* despite that not, technically, being true. If you see mention of a *bulk* anywhere in psQTL, please note that I really mean to refer to a *group*!
+# What is the difference between a 'bulk' and a 'group'?
+In a typical bulked segregant analysis (BSA), we consider the two populations with divergent phenotypes to be *bulks*, because the method of sequencing occurs after producing a *bulked* DNA sample. For a per sample segregant analysis (PSA), no bulking occurs. Hence, we simply refer to these two populations as the two *groups* that are being compared in PSA.
 
 # How does psQTL differ from BSA methods?
 psQTL is situated as a replacement for BSA methods like [QTL-seq](https://github.com/YuSugihara/QTL-seq) in situations where you have sequenced each sample individually, rather than performing bulked or pooled sequencing. If you have performed this type of sequencing, psQTL can be used in any situation that a BSA method would apply.

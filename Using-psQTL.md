@@ -3,13 +3,13 @@
 psQTL requires you to format a metadata file as a tab-delimited text file (.TSV) with **two columns** and **no header**. See a mock example below.
 
 ```
-sample1	bulk1
-sample2	bulk1
-sample3	bulk2
-sample4	bulk2
+sample1	group1
+sample2	group1
+sample3	group2
+sample4	group2
 ```
 
-The left column must contain your sample identifiers, with the right column indicating which *bulk* the sample belongs to with the possible options being *bulk1* or *bulk2*. It doesn't matter which phenotype is labelled as *bulk1* or *bulk2* as this will not influence your results. For example, it doesn't matter if your *bulk1* is disease-resitant and *bulk2* is disease-susceptible or vice versa. You just need to partition your samples into two populations.
+The left column must contain your sample identifiers, with the right column indicating which *group* the sample belongs to with the possible options being *group1* or *group2*. It doesn't matter which phenotype is labelled as *group1* or *group2* as this will not influence your results. For example, it doesn't matter if your *group1* is disease-resitant and *group2* is disease-susceptible or vice versa. You just need to partition your samples into two populations.
 
 For the sample identifiers, if you are providing BAM files for psQTL to analyse and call variants from, you should ensure that the start of each file begins with that sample identifier and is immediately followed by a consistent file suffix. For a sample termed `sample1`, you should ensure that you have a BAM file that looks like `sample1{bamSuffix}` where `{bamSuffix}` is provided on the command line using the `--bamSuffix` option.
 
@@ -24,7 +24,7 @@ For any psQTL analysis, you must first *initialise* a working directory like:
 `python /location/of/psQTL_prep.py initialise -d /location/to/run/the/analysis`
 
 Using the *initialise* function, or when using the *call* or *depth* functions afterwards, you must indicate a metadata file and one of either:
-1. One or more BAM files or directories containing BAM files, in order to facilitate variant calling and/or deletion prediction.
+1. One or more BAM files or directories containing BAM files, in order to facilitate variant calling and/or CNV prediction.
 2. A VCF file you've already produced using your own methodology.
 
 BAM files can be produced using any conventionally applied process of mapping reads to a genome, so long as they are sorted appropriately i.e., by coordinates. And any valid VCF file with genotype (GT) values should be acceptable.
@@ -60,21 +60,21 @@ The options you'll need to specify to allow this to occur are:
   - Unlike with variant calling, ***any level of ploidy is supported when calling CNVs***.
 - The `--bam` and `--bamSuffix` arguments; see notes in [Calling small variants](#calling-small-variants) above.
 - The window size to sum read alignments within using `--windowSize`.
-  - We ideally want to pick a size that isn't *too small* and hence subject to bias from random data variations, but also not *too big* such that real deletions get hidden by their adjacent non-deleted regions.
+  - We ideally want to pick a size that isn't *too small* and hence subject to bias from random data variations, but also not *too big* such that real CNVs get hidden by their adjacent non-CNV regions.
   - The recommended size of `1000` should balance these goals when working with WGS.
   - For sequencing which generates data unevenly across the genome (e.g., exome or DArT sequencing) consider increasing this value to `10000` or higher.
 
-The deletion prediction will produce a VCF-*like* file. It does not contain the normal information fields that a true VCF has, but it conforms to VCF styling from the `#CHROM` line onwards albeit with dummy values used for the `REF` and `ALT` fields. Each sample will have a `GT` value, whose summed value equals the median-normalised allele copy number. Non-CNV regions will have a summed value equal to their ploidy level e.g., a diploid will show a value of `1/1` whereas a tetraploid would instead appear as `1/1/1/1`.
+The CNV prediction will produce a VCF-*like* file. It does not contain the normal information fields that a true VCF has, but it conforms to VCF styling from the `#CHROM` line onwards albeit with dummy values used for the `REF` and `ALT` fields. Each sample will have a `GT` value, whose summed value equals the median-normalised allele copy number. Non-CNV regions will have a summed value equal to their ploidy level e.g., a diploid will show a value of `1/1` whereas a tetraploid would instead appear as `1/1/1/1`.
 
 # Running psQTL_proc.py
-The variant calls or deletion predictions are **proc**essed with the `psQTL_proc.py` script. When using this script, you can calculate the Euclidean distance (ED) between population genotypes with `psQTL_proc.py ed`. You can also choose to run Sparse Partial Least Squares Discriminant Analysis (sPLS-DA) with `psQTL_proc.py splsda`. For details about the statistics underlying ED and sPLS-DA analyses, see [the wiki page detailing these statistics](https://github.com/zkstewart/psQTL/wiki/About-segregation-statistics) for details. Such information is important to consider if you intend to alter default parameters, although these defaults should be suitable on most analyses and hence not require your intervention.
+The variant calls or CNV predictions are **proc**essed with the `psQTL_proc.py` script. When using this script, you can calculate the Euclidean distance (ED) between population genotypes with `psQTL_proc.py ed`. You can also choose to run Sparse Partial Least Squares Discriminant Analysis (sPLS-DA) with `psQTL_proc.py splsda`. For details about the statistics underlying ED and sPLS-DA analyses, see [the wiki page detailing these statistics](https://github.com/zkstewart/psQTL/wiki/About-segregation-statistics) for details. Such information is important to consider if you intend to alter default parameters, although these defaults should be suitable on most analyses and hence not require your intervention.
 
-Additionally, you can specify whether you want to assess small variants (`-i call`), deletions or CNVs (`-i depth`), or both (`-i call depth`). When performing `splsda`, choosing both will perform an additional *results integration* step which considers results predicted from both `call` and `depth`.
+Additionally, you can specify whether you want to assess small variants (`-i call`), CNVs (`-i depth`), or both (`-i call depth`). When performing `splsda`, choosing both will perform an additional *results integration* step which considers results predicted from both `call` and `depth`.
 
 Ploidy values do not need to be specified here or in any subsequent parts of psQTL, as this is inferred based on the formatting of the variant call VCF and CNV VCF-*like* files.
 
 ## Calculating Euclidean Distance for QTL segregation
-The Euclidean distance (ED) between bulks for each variant is computed via `psQTL_proc.py ed`. Default parameters are recommended for this analysis.
+The Euclidean distance (ED) between groups for each variant is computed via `psQTL_proc.py ed`. Default parameters are recommended for this analysis.
 
 The output file is in TSV format, with six columns denoted by a header row. These columns include:
 - CHROM
@@ -83,25 +83,25 @@ The output file is in TSV format, with six columns denoted by a header row. Thes
   - The position (in bp) of your variant OR the starting position of the window that depth values were summarised into.
 - variant
   - A simple description of what type of variant is being described: 'snp' or 'indel'
-- bulk1_alleles
-  - The number of alleles which were genotyped at this position for the samples belonging to bulk 1. Since this program assumes diploidy, this is equivalent to `number of genotyped individuals * 2`
-- bulk2_alleles
-  - As above, but for bulk 2.
+- group1_alleles
+  - The number of alleles which were genotyped at this position for the samples belonging to group 1. Since this program assumes diploidy, this is equivalent to `number of genotyped individuals * 2`
+- group2_alleles
+  - As above, but for group 2.
 - euclideanDistance
-  - The ED calculated at this position for the bulk genotype segregation.
+  - The ED calculated at this position for the group genotype segregation.
 
 Note however that this file is not necessarily intended for manual investigation; psQTL's philosophy is focused on data visualisation, and hence this data file is intended for subsequent plotting to explore results.
 
 ## Running sPLS-DA for QTL segregation
-Running `psQTL_proc.py splsda` will generate results complementary to that seen when predicting Euclidean distance. Notably, it calculates the Balanced Error Rate (BER) in windows, and selects a minimal set of variants which maximise the ability to predict which bulk each sample belongs to. Several optional parameters exist for this, which include:
+Running `psQTL_proc.py splsda` will generate results complementary to that seen when predicting Euclidean distance. Notably, it calculates the Balanced Error Rate (BER) in windows, and selects a minimal set of variants which maximise the ability to predict which group each sample belongs to. Several optional parameters exist for this, which include:
 
 - `--threads` to speed up analysis when multiple CPU threads are available.
 - `--windowSize` to specify the size of non-overlapping windows to run local sPLS-DA within.
 - `--maf` to specify the Minor Allele Frequency for filtering variants
   - Rare variants are unlikely to contribute relevant information for the sPLS-DA algorithm, and significantly slow computation down if present.
 - `--ber` to specify the maximum Balanced Error Rate allowed when selecting variants.
-  - The default of `0.4` means that sPLS-DA must be able to predict at least `(0.5 - 0.4) * 2 * 100 = 20%` of samples accurately within bulk1 and bulk2.
-  - In a non-mathsy way, a BER of `0.5` means that the algorithm is incapable of telling what bulk each sample belongs to any better than random chance, with decreases down towards `0` indicating less errors made when assigning samples to bulk groups.
+  - The default of `0.4` means that sPLS-DA must be able to predict at least `(0.5 - 0.4) * 2 * 100 = 20%` of samples accurately within group1 and group2.
+  - In a non-mathsy way, a BER of `0.5` means that the algorithm is incapable of telling what group each sample belongs to any better than random chance, with decreases down towards `0` indicating less errors made when assigning samples to their group.
 - `--maxiters` to specify the maximum number of iterations that sPLS-DA should use when trying to converge upon a stable solution.
   - It's important that this value be high for results accuracy, since sPLS-DA is non-deterministic and can give different results each time you run it. A high `--maxiters` will help to offset that.
 - `--nrepeat` to indicate the number of times for sPLS-DA to run fold validation when assessing how stable its solution is.
@@ -113,7 +113,7 @@ Two output files are made in TSV format. The `psQTL_[call/depth].BER.tsv` file h
 - pos
   - The position (in bp) of the start of the window that local sPLS-DA was performed within.
 - BER
-  - The Balanced Error Rate of sample classification when using the variants or CNVs in this region to predict which bulk each sample belongs to.
+  - The Balanced Error Rate of sample classification when using the variants or CNVs in this region to predict which group each sample belongs to.
 
 The `psQTL_[call/depth].selected.tsv` file has columns including:
 - chrom
@@ -152,7 +152,7 @@ The types of plots to produce (using `-p`) can be configured as being one or mor
   - For ED: scatter plots show the same underlying data as the line plot, but without smoothing.
   - For sPLS-DA: scatter plots show the selected variant locations.
 - `coverage` plot
-  - The coverage plot helps to reveal how each bulk's median-normalised read depth varies across the genome. Specifically, it might show where deletions occur in one bulk but not the other.
+  - The coverage plot helps to reveal how each group's median-normalised read depth varies across the genome. Specifically, it might show where CNVs occur in one group but not the other.
   - The `--coverageSamples` option lets you plot one or more samples as individual lines in the coverage plot. This might help you to see what the parent(s) of your segregating phenotypes look like when it comes to CNVs.
 - `genes` plot
   - The genes plot shows the location of gene models within plotted regions. It may help to identify which genes occur in regions where segregation statistics peak or trough.
@@ -165,9 +165,9 @@ Plotting can be done on all chromosomes, on a selection of one or more specified
 - If you just provide one or more values e.g. `--regions chr1 chr2`, then you will plot only the specified chromosomes.
 - You can provide ranges e.g., `--regions chr1:100000-250000 chr1:500000-800000 chr2:2000000-3000000` to only plot within the specified regions of those chromosomes.
 
-Variants can be filtered at this stage to allow for exploration of important trends. Specifically, the proportion of variants which are allowed to be ungenotyped in the population bulks is controlled by `--missing`.
+Variants can be filtered at this stage to allow for exploration of important trends. Specifically, the proportion of variants which are allowed to be ungenotyped in each group is controlled by `--missing`.
 - This value can range from `0` (0% are allowed to be missing; **strict**) to `1` (100% are allowed to be missing; **relaxed**) with the default recommendation being `0.5`.
-- If you specify a value of `0.5`, then we will filter out a variant if it's missing (i.e., hasn't been genotyped) in more than 50% of the samples in **either bulk**. Hence, if a variant has no samples genotyped (100% missing) in bulk 1, regardless of what we see in bulk 2, we will omit the variant from results plotting.
+- If you specify a value of `0.5`, then we will filter out a variant if it's missing (i.e., hasn't been genotyped) in more than 50% of the samples in **either group**. Hence, if a variant has no samples genotyped (100% missing) in group 1, regardless of what we see in group 2, we will omit the variant from results plotting.
 
 ## Plot styles
 Plots can be produced in horizontal layout, or in Circos style using `-s horizontal` or `-s circos`, respectively. Data is presented similarly in either style, with the main difference being how gene models are displayed. Specifically, Circos plots will simply show the location of gene models. Horizontal plots instead show the exon-intron structure of genes, and indicate the gene model name.

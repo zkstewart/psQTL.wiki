@@ -14,12 +14,12 @@ picard MarkDuplicates I=sample1.sorted.bam O=sample1.sorted.md.bam M=sample1.md_
 bamtools index sample1.sorted.md.bam
 ```
 
-Afer doing this for all of your samples, you next want to format a metadata file for the analysis. As detailed [earlier](#formatting-a-metadata-file) this file should be **tab-delimited** with **two columns** and **no header**. The left column indicates your sample IDs, and the right indicates which of two bulks it belongs to. Note that the sample ID should be the same as your BAM files, just with the suffix removed. So for example, if your file is `sample1.sorted.md.bam` then your sample ID is `sample1` and your suffix is `.sorted.md.bam`.
+Afer doing this for all of your samples, you next want to format a metadata file for the analysis. As detailed [earlier](#formatting-a-metadata-file) this file should be **tab-delimited** with **two columns** and **no header**. The left column indicates your sample IDs, and the right indicates which of two groups it belongs to. Note that the sample ID should be the same as your BAM files, just with the suffix removed. So for example, if your file is `sample1.sorted.md.bam` then your sample ID is `sample1` and your suffix is `.sorted.md.bam`.
 
 ```
-sample1	bulk1
-sample2 bulk2
-sample3 bulk2
+sample1	group1
+sample2 group2
+sample3 group2
 ```
 
 Now you're ready to use `psQTL_prep.py` to **initialise** your working directory. Using this, we'll instruct psQTL to set up a new folder/directory for an analysis of your mapped BAM files using the metadata file you've got ready to go. Note that we're going to name our working directory `psqtl_analysis`, our metadata file is named `metadata.tsv`, and our BAM files are all located in `/location/of/bam_files` with the suffix `.sorted.md.bam`. It's important that *all* of your BAM files have that exact same suffix!
@@ -41,7 +41,7 @@ Once the analyses are complete, we can **view** the analysis folder for some det
 `python /location/of/psQTL_prep.py view -d psqtl_analysis`
 
 # Processing
-Either using psQTL or independently yourself, you should have one or both of 1) a variant VCF file, and 2) a deletion VCF-like file. We want to process the file(s) and calculate how much the two bulks segregate at variants or genomic deletions. One statistic used to measure that is the Euclidean distance (ED), and we can calculate that for the variant **call** file with:
+Either using psQTL or independently yourself, you should have one or both of 1) a variant VCF file, and 2) a deletion VCF-like file. We want to process the file(s) and calculate how much the two groups segregate at variants or genomic deletions. One statistic used to measure that is the Euclidean distance (ED), and we can calculate that for the variant **call** file with:
 
 `python /location/of/psQTL_proc.py ed -i call -d psqtl_analysis`
 
@@ -75,7 +75,11 @@ python /location/of/psQTL_post.py plot -d psqtl_analysis \
 
 Note that we're plotting the data circularly (`-s circos`) as this will give us the obligatory "pretty publication plot" and also happens to be a good option for densely presenting data.
 
-Using this plot, you can look for peaks in segregation statistics on your line plot, or look for SNPs and CNVs that were selected by sPLS-DA as indicated by diamonds. These both help to locate where the evidence most strongly suggests segregation between your two populations, which in theory will be your major QTL(s).
+By specifying `-m ed splsda` we're telling psQTL to plot not just the Euclidean distance segregation statistic, but also the results from sPLS-DA analysis. These are both presented on different rows or "tracks" in the plot.
+
+We're also plotting the individual data points as well as a smoothed line for both the `ed` and `splsda` results using `-p line scatter`.  When specifying these two plot types together, they get overlaid to produce a single row or "track" in your visualisation.
+
+With the resulting plot, you can look for peaks in segregation statistics on your scatter/line plot, or look for SNPs and CNVs that were selected by sPLS-DA as indicated by diamonds. These both help to locate where the evidence most strongly suggests segregation between your two populations, which in theory will be your major QTL(s).
 
 Hypothetically, let's say you find that `chr2` is of interest, specifically in the region from 3.8 Mbp to 4.2 Mbp. We can plot that region in greater detail like below:
 
@@ -87,7 +91,9 @@ python /location/of/psQTL_post.py plot -d psqtl_analysis \
     -o plot2.png
 ```
 
-Note that we're plotting the data horizontally now (`-s horizontal`) since that is more appropriate for a single region being visualised. Using this plot, we can visually identify genes that are within this QTL region, and from there begin a literature search to see if any of these genes have been previously associated with the phenotypic trait that segregates between our two populations.
+Note that we're plotting the data horizontally now (`-s horizontal`) since that is often more appropriate for a single region being visualised.
+
+We're going to produce additional plot types with `coverage genes` being added into our `-p` argument. The `coverage` data might help us to contextualise any CNVs that occur, and make it easier to detect if the segregation is due to duplication in one group, or perhaps deletion in the other. The `genes` data lets us visually identify genes that are within this potential QTL region, and from there begin a literature search to see if any of these genes have been previously associated with the phenotypic trait that segregates between our two populations.
 
 We might also want to consult the data files in `psQTL_variants.ed.tsv.gz` or `psQTL_depth.ed.tsv.gz` to pick out the variants that segregate most strongly in this QTL. It goes beyond the scope of psQTL, but using that information you might want to design marker regions for genomic selection of plants or investigate their impact in more detail e.g., seeing whether a particular variant is changing amino acids or disrupting a gene's reading frame.
 
