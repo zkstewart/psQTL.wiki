@@ -17,9 +17,9 @@ QTLs are expected to appear as having higher ED values than non-QTL regions. Wit
 QTLs are also expected to correspond to locations where SNPs and/or CNVs have been selected or integrated by sPLS-DA.
 
 ## Line plot
-Line plots are also used to annotate details which include:
+Line plots are used to annotate details which include:
 1. The Weighted Moving Average (WMA) of the Euclidean distance for 'call' variants or 'depth' CNVs as a blue line.
-2. The WMA of the BA of sPLS-DA's ability to predict which group a sample belongs to, as calculated within genomic regions; shown as a purple line.
+2. The WMA of sPLS-DA's ability to predict which group a sample belongs to (as measured by the BA value), calculated for each genomic region; shown as a purple line.
 
 QTLs are expected to appear as having higher ED and/or BA values than non-QTL regions. The highest value attainable for BA is a value of `1` indicating that sPLS-DA was able to perfectly predict which group each sample belonged to based on their alleles/genotypes.
 
@@ -35,7 +35,7 @@ Note that coverage plots can quickly become illegible as your plotted region siz
 ## Gene plot
 Gene plots are used to visually contextualise QTL regions with respect to possible candidate genes which occur in those regions. Genes can be plotted in Circos or horizontal layout, with an example of the same set of genes visualised in both styles shown below.
 
-<img src="https://raw.githubusercontent.com/wiki/zkstewart/psQTL/images/gene_example_plot.png" alt="The same set of genes visualised by psQTL in Circos and horizontal format" width=600 >
+<img src="https://raw.githubusercontent.com/wiki/zkstewart/psQTL/images/gene_example_plot.png" alt="The same set of genes visualised by psQTL in Circos and horizontal format" width=900 >
 
 Horizontal plots provide a richer visualisation of the gene, including its intron-exon structure and the gene ID. Exons are coloured in blue, and CDS are coloured in orange, with CDS as the top 'layer' in the plot. Hence, when you see blue colour, you're likely looking at UTR since the CDS region isn't overlapping it.
 

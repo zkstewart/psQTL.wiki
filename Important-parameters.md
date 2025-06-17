@@ -24,21 +24,23 @@ Internally, knowing the ploidy level lets psQTL better assess the median-normali
 
 # psQTL_proc.py
 ## --parents
-The `--parents` parameter of `psQTL_proc.py` is used when **both parents** are known for your segregating groups. It is **completely optional**, and is used to calculate some additional segregation statistics that benefit from knowledge of parental genotypes (see [About segregation statistics](https://github.com/zkstewart/psQTL/wiki/About-segregation-statistics) for more details).
+The `--parents` parameter of `psQTL_proc.py` is used when **both parents** are known for your segregating groups. It is **completely optional**, and is used to calculate some additional segregation statistics that benefit from knowledge of parental genotypes (see [About segregation statistics](https://github.com/zkstewart/psQTL/wiki/About-segregation-statistics) for more details). If a sufficient number of samples get filtered by this step, the `--missing` filter (detailed below) may result in the entire variant being filtered out.
 
-One additional benefit is that psQTL will filter genotype calls in progeny that are impossible given the known parental genotypes. For example, if the two parent genotypes are `0/0` and `1/1`, all progeny are expected to have a genotype of `0/1`; any deviation from this is not possible and will be filtered.
+One additional benefit is that psQTL will filter genotype calls in progeny that are impossible given the known parental genotypes. For example, if the two parent genotypes are `0/0` and `1/1`, all progeny are expected to have a genotype of `0/1`; any deviation from this is not possible and will result in the sample(s) being filtered.
 
 Note that the `--parents` parameter is **incompatible with odd-numbered ploidy values** since it is difficult or impossible to identify which allele is being inherited from a parent when aneuploid gametes are involved.
 
 ## --considerIdentical
 This is **not an important parameter for you to modify** but is detailed here to address any questions or concerns. In short, psQTL will default to ignoring situations where both progeny groups have a single, identical genotype being shared.
 
-Most standard VCFs will only output variant sites, and so *invariant* sites like all samples having the reference allele are omitted by default. However, it can be the case that *all samples have the alternate allele*, and these *will* be included in a VCF output. If there is no segregation in the genotype within the two groups, we are uninterested in the position for the same reason we do not need to consider *invariant* reference alleles.
+Most standard VCFs will only list variant sites, and so *invariant* sites like all samples having the reference allele are omitted by default. However, it can be the case that *all samples have the alternate allele*, and these *will* be included in a VCF output. If there is no segregation in the genotype within the two groups, we are uninterested in the position for the same reason we do not need to consider *invariant* reference alleles.
 
 By specifying `--considerIdentical`, you are explicitly telling psQTL to not do this. I am currently unaware of a situation where you would want to consider *invariant* sites, but the option is provided here just in case!
 
 ## --splsdaWindowSize
-The `--splsdaWindowSize` of `psQTL_proc.py` is different than the `--windowSize` as seen in `psQTL_prep.py`, so be ware! `splsdaWindowSize` is used specifically when using sPLS-DA to identify ***genomic regions*** which segregate between groups, as opposed to individually segregating SNPs or CNVs.
+The `--splsdaWindowSize` of `psQTL_proc.py` is different than the `--windowSize` as seen in `psQTL_prep.py`.
+
+`splsdaWindowSize` is used specifically when using sPLS-DA to identify ***genomic regions*** which segregate between groups, as opposed to individually segregating SNPs or CNVs.
 
 The default value of `100000` is intended to group multiple SNPs or multiple CNVs together for combined analysis. As such, this value should be equal to or larger than the `--windowSize` used when predicting CNVs.
 
@@ -49,7 +51,7 @@ The `--maf` parameter of `psQTL_proc.py` is used only during sPLS-DA analysis, a
 The `--ber` parameter of `psQTL_proc.py` is used only during sPLS-DA analysis, and specifies the **Balanced Error Rate** (BER) value. It is also used to speed up the analysis by only identifying SNPs or CNVs within regions that offer some benefit for predicting which group each sample belongs to. A value of `0.5` means that sPLS-DA is completely unable to predict a sample's group based on the variants that occur within the region, with values approaching `0` indicating greater success with this prediction.
 
 ## --maxiters and --nrepeat
-The `--maxiters` and `--nrepeat` parameters of `psQTL_proc.py` are only only during sPLS-DA analysis. They are used during cross-fold validation of group prediction results, and having higher values here will generally gives your results more robustness. This is a tradeoff against time, as increasing either value will have a major impact on the time to complete the sPLS-DA analysis.
+The `--maxiters` and `--nrepeat` parameters of `psQTL_proc.py` are only used during sPLS-DA analysis. They are used during cross-fold validation of group prediction results, and having higher values here will generally gives your results more robustness. This is a tradeoff against time, as increasing either value will have a major impact on the time to complete the sPLS-DA analysis.
 
 It is recommended that you leave these at default, and only consider reducing them if you lack the computational resources or time to run it otherwise.
 
@@ -71,15 +73,15 @@ The `-p` parameter of `psQTL_post.py` is used to indicate which plot types you w
 Refer to the [Using psQTL](https://github.com/zkstewart/psQTL/wiki/Using-psQTL#plotting-results) page for more details.
 
 ## -s
-The `-s` parameter of `psQTL_post.py` 
+The `-s` parameter of `psQTL_post.py` controls whether the generated plot will be in Circos or horizontal styling. The same data is represented in either plot type, and hence you can choose the most effective form of presentation for your dataset.
 
 ## --wma
-The `--wma` parameter of `psQTL_post.py` is used to control the **Weighted Moving Average** value for smoothing the line plot. *Decreasing* this value towards `0` will decrease the amount of smoothing, with *increasing* the value giving the line more smoothing.
+The `--wma` parameter of `psQTL_post.py` is used to control the **Weighted Moving Average** value for smoothing the line plot. *Decreasing* this value towards `0` will decrease the amount of smoothing, while *increasing* the value will give the line more smoothing.
 
-Line smoothing can be useful both for visual clarity in the plot, as well as to identify genomic regions where the segregation statistic is consistently high or low. This helps to minimise the impact of data variability to potential clarify where QTL regions are occurring.
+Line smoothing can be useful both for visual clarity in the plot, as well as to identify genomic regions where the segregation statistic is consistently high or low. This helps to minimise the impact of data variability and potential clarify where QTL regions are occurring.
 
 ## --coverageSamples
-The `--coverageSamples` parameter of `psQTL_post.py` is used only when you are producing a `coverage` plot with the `-p` parameter. Up to three samples can have their median-normalised read coverage visualised as individual lines in this plot. The remaining members of the group will have their coverage values visualised as a kind of "moving boxplot" with a median line and Q1 and Q3 margins indicated with shading.
+The `--coverageSamples` parameter of `psQTL_post.py` is used only when you are producing a `coverage` plot with the `-p` parameter. Up to three samples can have their median-normalised read coverage visualised as individual lines in this plot. The remaining members of each group will have their coverage values visualised as a kind of "moving boxplot" with a median line and Q1 and Q3 margins indicated with shading.
 
 Note that the samples input to `--coverageSamples` are **not otherwise included in their group coverage values**. This can let you identify how particular samples might deviate from the rest of their group. However, it is primarily intended for plotting the two parents which may let you identify where each group may be inheriting their CNV(s) from.
 
