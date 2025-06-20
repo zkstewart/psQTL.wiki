@@ -192,6 +192,6 @@ The `coverage` plot type is best visualised in zoomed-in genomic regions, rather
 The same is true for the `genes` plot type, which may only be legible when plotted within zoomed-in regions. At a whole-genome level, gene models are too small to be usefully visualised.
 
 ## Reporting gene proximity
-This functionality is half-implemented and will come in a future psQTL update.
+Reporting is implemented, but wiki documentation is still forthcoming!
 
 The goal of gene proximity reporting is to make it easier to locate candidate genes that are in proximity to potential QTLs e.g., SNPs or CNVs or genomic windows where the segregation statistics are elevated.

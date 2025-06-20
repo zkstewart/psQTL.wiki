@@ -110,7 +110,7 @@ By running the above command, we're also producing additional plot types since w
 
 However, by omitting the `--ed` argument, we've only been visualising one type of segregation statistic as found in the `psQTL_call.alleles_ed.tsv.gz` file we created earlier. We can specify `--ed genotypes` or `--ed inheritance` for one of the other two files, assuming they exist. These alternate statistics may help to identify different types of segregation better (or worse) than the default.
 
-We might also want to consult the data in `psQTL_call.[alleles / inheritance / genotypes]_ed.tsv.gz` or `psQTL_depth.ed.tsv.gz` to pick out the variants that segregate most strongly in this QTL. It goes beyond the scope of psQTL, but using that information you might want to design marker regions for genomic selection of plants or investigate their impact in more detail e.g., seeing whether a particular variant is changing amino acids or disrupting a gene's reading frame.
+We might also want to consult the data in `psQTL_call.[alleles / inheritance / genotypes]_ed.tsv.gz` or `psQTL_depth.ed.tsv.gz` to pick out the variants that segregate most strongly in this QTL. The reporting module can help facilitate this.
 
 ## Reporting
-This is still to be implemented. It should let you tabulate reports to interrogate the data in the context of gene proximity to variants or deletions.
+Reporting is implemented, but wiki documentation is still forthcoming!
