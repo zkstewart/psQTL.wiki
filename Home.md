@@ -29,9 +29,15 @@ Refer to the [Installing psQTL](https://github.com/zkstewart/psQTL/wiki/Installi
 
 Refer to the [Using psQTL](https://github.com/zkstewart/psQTL/wiki/Using-psQTL) page for a detailed overview of each psQTL function.
 
+Refer to the [Important parameters](https://github.com/zkstewart/psQTL/wiki/Important-parameters) page for a deeper dive on a number of psQTL parameters and their impact on your analysis.
+
+Refer to the [Interpreting results](https://github.com/zkstewart/psQTL/wiki/Interpreting-results) page for an overview on how to interpret the plots that psQTL generates with examples.
+
 Refer to the [Example analysis pipeline](https://github.com/zkstewart/psQTL/wiki/Example-analysis-pipeline) to see a mock analysis and how the different options of psQTL can be used to identify results.
 
 Refer to the [About segregation statistics](https://github.com/zkstewart/psQTL/wiki/About-segregation-statistics) page for information on the statistics that psQTL uses for prediction QTLs.
+
+Refer to the [Rerunning parts of psQTL](https://github.com/zkstewart/psQTL/wiki/Rerunning-parts-of-psQTL) page for help with situations where you want to change parameters or files in an existing analysis folder.
 
 Refer to the [FAQs](https://github.com/zkstewart/psQTL/wiki/FAQs) page for answers to previously asked questions.
 

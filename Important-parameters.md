@@ -56,6 +56,16 @@ The `--maxiters` and `--nrepeat` parameters of `psQTL_proc.py` are only used dur
 It is recommended that you leave these at default, and only consider reducing them if you lack the computational resources or time to run it otherwise.
 
 # psQTL_post.py
+## -m
+The `-m` parameter of `psQTL_post.py` controls what type of measurements we want to visualise or report, specifically referring to ED measurements or sPLS-DA values including BA and selected 'call' or 'depth' variants.
+
+When plotting, you can specify one or both of `ed` and `splsda`. Specifying both means you will visualise both measurement types as separate rows or tracks in the output plots.
+
+When reporting, you instead specify one of either `ed-call`, `ed-depth`, or `splsda`. Only one value can be reported on in each file, so we need to combine what is the `-i` and `-m` parameters that you find in the plotting module.
+
+## --ed
+The `--ed` parameter of `psQTL_post.py` controls which ED result you want to visualise or report on. You can choose to assess the results from the standard `alleles` ED formula, the alternative `genotypes` ED formula, or, if you've run with `--parents` during `psQTL_proc.py` you can instead choose the `inheritance` ED results.
+
 ## --power
 The `--power` parameter of `psQTL_post.py` is used apply a power transformation to all Euclidean distance values. The default value of `4` is appropriate for minimising noise and maximising segregation signals in the data, and is based on the paper cited in the [About segregation statistics](https://github.com/zkstewart/psQTL/wiki/About-segregation-statistics) page. You probably shouldn't change this.
 
@@ -91,6 +101,9 @@ The `--space` parameter of `psQTL_post.py` is used when producing a Circos plot,
 ## --radius
 The `--radius` parameter of `psQTL_post.py report` is used only for report tabulation. It controls how much of a radius surrounds each gene when it comes to summing the segregation statistics that are proximal to that gene.
 
-An appropriate `--radius` value should make it easier to identify candidate genes which occur nearby variants or CNVs which may influence their function or expression.
+An appropriate `--radius` value should make it easier to identify candidate genes which occur nearby variants or CNVs which may influence their function or expression, with the default being `50000` for a distance of 50 Kbp.
 
-Note that report tabulation is not yet implemented, but will be soon!
+## -t
+The `-t` parameter of `psQTL_post.py report` is used only for report tabulation. It modifies the output format to summarise statistics with respect to `genes` or `markers` which include 'call' and 'depth' variants.
+
+See the [Interpreting results](https://github.com/zkstewart/psQTL/wiki/Interpreting-results) page for details on these report formats.

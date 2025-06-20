@@ -46,5 +46,83 @@ As you've seen in a few examples, horizonal and Circos are plotting the same dat
 
 However, as a point of advice: Circos plots are best for visualising whole-genome scale results, where you should omit the coverage and gene plot data. Your *zoomed in* regions can then be plotted horizontally with the coverage and/or gene data to better interpret any CNV variant(s) and to locate potential candidate genes.
 
-# Euclidean distance and sPLS-DA result interpretation
-See the [About segregation statistics](https://github.com/zkstewart/psQTL/wiki/About-segregation-statistics) page for help with interpreting these results.
+# Report interpretation
+psQTL can format report tables to allow for a different way of interrogating your results. Report tables are useful when trying to identify candidate genes with a variety of different approaches being possible.
+
+All ED values are reported after power transformation.
+
+## Gene reports
+Gene reports, produced with `psQTL_post.py report -t genes`, provide a gene-centric way of summarising useful statistics. These reports begin with the following columns:
+
+- gene_id
+  - The ID of the *gene*, as derived from the input GFF3 provides through the `-a` argument.
+  - Note that psQTL chooses to focus on the *longest mRNA sequence* for a gene model, if multiple splice isoforms exist. Hence, the ID of the *gene* is actually the ID of the ***representative mRNA model***.
+- contig
+  - The ID of the contig that gene is annotated on.
+- strand
+  - Either `+` or `-` reflecting whether the gene is annotated on the positive or negative strand of the genome.
+- gene_start
+  - The beginning coordinate of the representative mRNA.
+- gene_end
+  - The end coordinate of the representative mRNA.
+
+Slightly different tables are produced when assessing Euclidean distance for 'call' (`-m ed-call`) or 'depth' (`-m ed-depth`) results, as well as for sPLS-DA results (`-m splsda`)
+
+### 'ed-call' gene report
+In addition to the columns shared by all gene reports, this report contains additional columns, including:
+
+- N1
+  - The number of variants which occur in proximity to this gene with an ED >= 1.
+  - This statistic can help to locate genes which occur in regions with a large number of segregating variants.
+- max_ED_within_radius
+  - The maximum ED value of any variant within `--radius` of this gene.
+- num_exon / num_intron
+  - The number of variants that occur within their respective regions of this gene.
+- exon_mean / 
+  - The mean ED of variants that occur within their respective regions of this gene.
+- num_adjacent
+  - The number of variants that occur within `--radius` of this gene (but are not overlapping the gene itself).
+- adjacent_mean
+  - The mean ED of variants that occur within `--radius` of this gene.
+
+### 'ed-depth' gene report
+In addition to the columns shared by all gene reports, this report contains additional columns, including:
+
+- N1
+  - The number of CNVs which occur in proximity to this gene with an ED >= 1.
+- max_ED_within_radius
+  - The maximum ED value of any CNV within `--radius` of this gene.
+- num_overlapping
+  - The number of CNVs that overlap any length of this gene model.
+- overlapping_mean
+  - The mean ED of CNVs that overlap any length of this gene model.
+- num_adjacent
+  - The number of CNVs that occur within `--radius` of this gene (but are not overlapping the gene itself).
+- adjacent_mean
+  - The mean ED of CNVs that occur within `--radius` of this gene.
+
+### 'splsda' gene report
+In addition to the columns shared by all gene reports, this report contains additional columns, including:
+
+- num_adjacent_call_selected / num_adjacent_depth_selected
+  - The number of 'call' variants and/or 'depth' CNVs that were *selected* by sPLS-DA, and are found within `--radius` of this gene (but are not overlapping the gene itself).
+- num_overlapping_call_selected / num_overlapping_depth_selected
+  - The number of 'call' variants and/or 'depth' CNVs that were *selected* by sPLS-DA, and are overlapping any portion of the gene (i.e., intron or exon).
+- num_adjacent_integrated_selected
+  - The number of 'call' variants and/or 'depth' CNVs that were *integrated* by sPLS-DA, and are found within `--radius` of this gene (but are not overlapping the gene itself).
+- num_overlapping_integrated_selected
+  - The number of 'call' variants and/or 'depth' CNVs that were *integrated* by sPLS-DA, and are overlapping any portion of the gene (i.e., intron or exon).
+
+## Marker reports
+Marker reports, produced with `psQTL_post.py report -t markers`, instead focus on providing statistics associated with specific markers i.e., 'call' variants or 'depth' CNVs. These reports begin with the following columns:
+
+- contig
+  - The ID of the contig the marker is located within.
+- position
+  - The position of the marker along the contig (in bp).
+- statistic
+  - If run with `-m ed-call` or `-m ed-depth`, this will be equal to the ED at this position.
+  - If run with `-m splsda`, this will indicate whether the feature was selected from the `call` dataset or the `depth` dataset, or if it was chosen as an `integrated` feature.
+- nearest_gene
+  - The ID of the gene this marker either 1) occurs within, or is 2) most proximally within `--radius` distance of.
+  - If ties occur, both gene IDs are listed.

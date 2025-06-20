@@ -41,21 +41,34 @@ Once the analyses are complete, we can **view** the analysis folder for some det
 `python /location/of/psQTL_prep.py view -d psqtl_analysis`
 
 # Processing
-Either using psQTL or independently yourself, you should have one or both of 1) a variant VCF file, and 2) a deletion VCF-like file. We want to process the file(s) and calculate how much the two groups segregate at variants or genomic deletions. One statistic used to measure that is the Euclidean distance (ED), and we can calculate that for the variant **call** file with:
+Either using psQTL or independently yourself, you should have one or both of 1) a variant VCF file, and 2) a deletion VCF-like file. We want to process the file(s) and calculate how much the two groups segregate at variants or genomic deletions.
+
+## 'call' variants
+To calculate the Euclidean distance (ED) between the two groups' small variant calls, we can begin by running:
 
 `python /location/of/psQTL_proc.py ed -i call -d psqtl_analysis`
 
-That will produce the `psQTL_variants.ed.tsv.gz` file within your analysis directory which contains the raw ED values for each variant in your VCF file.
+That will produce the `psQTL_call.alleles_ed.tsv.gz` and `psQTL_call.genotypes_ed.tsv.gz` files within your analysis directory which contain raw ED values for each variant in your VCF file.
 
-Alternatively, to look at the segregation at genomic window regions using the deletion VCF-like file, we can do it with:
+We could instead run the command like below by specifying two parent which are contained in our VCF file:
+
+`python /location/of/psQTL_proc.py ed -i call -d psqtl_analysis --parents p1 p2`
+
+That would produce the aforementioned two files, as well as the `psQTL_call.inheritance_ed.tsv.gz` file. All three of these files contain a segregation statistic calculated in a slightly different way, with details of their differences available [here](https://github.com/zkstewart/psQTL/wiki/About-segregation-statistics).
+
+## 'depth' copy number variants
+To look at the segregation between groups at each genomic window region using the deletion VCF-like file, we can run:
 
 `python /location/of/psQTL_proc.py ed -i depth -d psqtl_analysis`
 
 This will produce the `psQTL_depth.ed.tsv.gz` file with the raw ED values for segregation at each genomic window region.
 
-Another statistic that may be of benefit are the Balanced Accuracy (BA) and feature selection processes employed by sPLS-DA. To generate these statistics for both **call** and **depth** files, we can do:
+## sPLS-DA analysis
+Other statistics that may be of benefit are the Balanced Accuracy (BA) and feature selection processes employed by sPLS-DA. To generate these statistics for both **'call'** and **'depth'** files, we can do:
 
 `python /location/of/psQTL_proc.py splsda -i call depth -d psqtl_analysis --threads 12`
+
+If you only want to run it for either 'call' or 'depth', you can accomplish that by only specifying `-i call` or `-i depth`, respectively. However, using both `-i call depth` will perform an additional sPLS-DA step which is of benefit.
 
 This will produce several files in the `psqtl_analysis/splsda` directory, and can be plotted in subsequent steps.
 
@@ -93,9 +106,11 @@ python /location/of/psQTL_post.py plot -d psqtl_analysis \
 
 Note that we're plotting the data horizontally now (`-s horizontal`) since that is often more appropriate for a single region being visualised.
 
-We're going to produce additional plot types with `coverage genes` being added into our `-p` argument. The `coverage` data might help us to contextualise any CNVs that occur, and make it easier to detect if the segregation is due to duplication in one group, or perhaps deletion in the other. The `genes` data lets us visually identify genes that are within this potential QTL region, and from there begin a literature search to see if any of these genes have been previously associated with the phenotypic trait that segregates between our two populations.
+By running the above command, we're also producing additional plot types since we specified `coverage genes` as part of our `-p` argument. The `coverage` data might help us to contextualise any CNVs that occur, and make it easier to detect if the segregation is due to duplication in one group, or perhaps deletion in the other. The `genes` data lets us visually identify genes that are within this potential QTL region, and from there begin a literature search to see if any of these genes have been previously associated with the phenotypic trait that segregates between our two populations.
 
-We might also want to consult the data files in `psQTL_variants.ed.tsv.gz` or `psQTL_depth.ed.tsv.gz` to pick out the variants that segregate most strongly in this QTL. It goes beyond the scope of psQTL, but using that information you might want to design marker regions for genomic selection of plants or investigate their impact in more detail e.g., seeing whether a particular variant is changing amino acids or disrupting a gene's reading frame.
+However, by omitting the `--ed` argument, we've only been visualising one type of segregation statistic as found in the `psQTL_call.alleles_ed.tsv.gz` file we created earlier. We can specify `--ed genotypes` or `--ed inheritance` for one of the other two files, assuming they exist. These alternate statistics may help to identify different types of segregation better (or worse) than the default.
+
+We might also want to consult the data in `psQTL_call.[alleles / inheritance / genotypes]_ed.tsv.gz` or `psQTL_depth.ed.tsv.gz` to pick out the variants that segregate most strongly in this QTL. It goes beyond the scope of psQTL, but using that information you might want to design marker regions for genomic selection of plants or investigate their impact in more detail e.g., seeing whether a particular variant is changing amino acids or disrupting a gene's reading frame.
 
 ## Reporting
 This is still to be implemented. It should let you tabulate reports to interrogate the data in the context of gene proximity to variants or deletions.

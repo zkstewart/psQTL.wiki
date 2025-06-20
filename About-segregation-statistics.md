@@ -1,16 +1,41 @@
 # Euclidean Distance for QTL segregation
-Euclidean distance (ED) is a measure of variant segregation that appears to outperform similar metrics including delta SNP or Gprime \[1\]. It has been mathematically formulated as:
+Euclidean distance (ED) is a measure of variant segregation that appears to outperform similar metrics including delta SNP or Gprime \[1\]. It has been incorporated into psQTL, with a few variants on the default formula to investigate data in slightly different ways.
 
-<img src="https://raw.githubusercontent.com/wiki/zkstewart/psQTL/images/ed_formula.png" alt="Euclidean Distance summation formula" width=600 >
-
-The resulting value provides an indication of how much the two groups differ at each variant or CNV, with large ED values indicating more segregation and values of `0` indicating an identical allele frequency between the two groups. It is agnostic to parent sample genotyping as well as whether variants are biallellic or multiallelic. It is hence capable of working with datasets flexibly and considering variants that other software may filter out.
+All the formulas are designed to be agnostic to whether genotypes are in a biallelic or multiallelic state. Two of the three segregation statistics are agnostic to parent sample genotyping as well as ploidy levels. psQTL is hence capable of working with datasets flexibly and considering variants that other software may filter out.
 
 When interpreting ED values, note that:
 - The maximum value that ED can obtain is approximately `1.414213562` prior to any power transformations. When applying the default program behaviour of `--power 4` when plotting, this value can be a maximum of `4`.
-  - This is under circumstances where perfect allele segregation occurs.
-  - This formula penalises segregation that involves heterozygosity (e.g., **T/C** versus **G/G** will score less than **T/T** versus **G/G**).
 
-If you want to experiment with how the ED formula operates, see the Excel file in the `tests` folder of this repository.
+If you want to experiment with how any of these ED formulas operate, see the Excel file in the `tests` folder of this repository.
+
+## Allele frequency ED
+The default formula for calculating ED has been mathematically formulated as:
+
+<img src="https://raw.githubusercontent.com/wiki/zkstewart/psQTL/images/alleles_ed_formula.png" alt="Allele frequency Euclidean Distance summation formula" width=600 >
+
+The input data are the ***allele frequencies*** as determined from each sample's genotype calling. The resulting value provides an indication of how much the allele frequencies differ between the two groups at each variant or CNV, with large ED values indicating more segregation and values of `0` indicating an identical allele frequency between the two groups.
+
+## Genotype frequency ED
+A modified formula for calculating ED has been mathematically formulated as:
+
+<img src="https://raw.githubusercontent.com/wiki/zkstewart/psQTL/images/genotypes_ed_formula.png" alt="Genotype frequency Euclidean Distance summation formula" width=600 >
+
+Unlike the default ED formula, we do not break apart genotype calls into their constituent alleles; we instead simply compare the ***genotype frequencies*** between the two groups.
+
+## Inheritance frequency ED
+Another formula for calculating ED has been mathematically formulated as:
+
+<img src="https://raw.githubusercontent.com/wiki/zkstewart/psQTL/images/inheritance_ed_formula.png" alt="Haplotype inheritance Euclidean Distance summation formula" width=900 >
+
+It makes use of an algorithm which blends some of the benefits of the allele frequency and genotype frequency ED methods. It is the only method which requires parent genotypes to be specified, and it also assumes that parents and progeny all have an even ploidy number, since aneuploid inheritance is difficult or impossible to solve.
+
+This method seeks to assign each allele from each sample to the most likely parental haplotype that it was inherited from. In instances where this cannot be conclusively found, alleles can be partially assigned to multiple parental haplotypes.
+
+After obtaining a number for how many alleles are (partially or completely) assigned to each parent's haplotype, the ED formula depicted allows for a comparison of the number of alleles assigned to each parental haplotype between the two groups. This measures the ***haplotype inheritance frequency*** of different parental alleles between the two groups.
+
+Importantly, in instances where it is not possible to assign alleles with greater likelihood to one parent's haplotype than anothers, the result becomes equivalent to the original allele frequency ED.
+
+The benefits of this approach have not yet been quantified. In practice, it has been seen to be less sensitive to noisy genotype calls which can significantly (and negatively) affect the genotype frequency ED, while still using part of the information which the genotype frequency ED benefits from.
 
 # sPLS-DA for QTL segregation
 `psQTL_proc.py splsda` will run "local PLS-DA" within non-overlapping windows on each chromosome. The idea for this is akin to "local PCA" whose utility has been previously demonstrated \[2\] when assessing population structure within localised regions of a genome.

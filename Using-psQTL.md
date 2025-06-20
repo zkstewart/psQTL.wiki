@@ -74,9 +74,12 @@ Additionally, you can specify whether you want to assess small variants (`-i cal
 Ploidy values do not need to be specified here or in any subsequent parts of psQTL, as this is inferred based on the formatting of the variant call VCF and CNV VCF-*like* files.
 
 ## Calculating Euclidean Distance for QTL segregation
-The Euclidean distance (ED) between groups for each variant is computed via `psQTL_proc.py ed`. Default parameters are recommended for this analysis.
+The Euclidean distance (ED) between groups for each variant is computed via `psQTL_proc.py ed`. The optional parameter to pay attention to here is:
 
-The output file is in TSV format, with six columns denoted by a header row. These columns include:
+- Two parent sample IDs can be provided to `--parents` which will allow an additional segregation statistic to be calculated.
+  - See the [Important parameters](https://github.com/zkstewart/psQTL/wiki/Important-parameters) page for more details.
+
+The output file is in TSV format, with eight columns denoted by a header row. These columns include:
 - CHROM
   - The contig identifier from your genome FASTA file.
 - POSI
@@ -84,13 +87,15 @@ The output file is in TSV format, with six columns denoted by a header row. Thes
 - variant
   - A simple description of what type of variant is being described: 'snp' or 'indel'
 - group1_alleles
-  - The number of alleles which were genotyped at this position for the samples belonging to group 1. Since this program assumes diploidy, this is equivalent to `number of genotyped individuals * 2`
-- group2_alleles
+  - The number of alleles which were genotyped at this position for the samples belonging to group 1.
+- group1_alleles_possible
+  - The number of alleles that could have been genotyped in group 1, had all samples been called. Used for filtering results during `psQTL_post.py`
+- group2_alleles & group2_alleles_possible
   - As above, but for group 2.
 - euclideanDistance
-  - The ED calculated at this position for the group genotype segregation.
+  - The ED segregation statistic calculated at this position.
 
-Note however that this file is not necessarily intended for manual investigation; psQTL's philosophy is focused on data visualisation, and hence this data file is intended for subsequent plotting to explore results.
+Note however that this file is not necessarily intended for manual investigation; psQTL is focused on data *visualisation*, and hence this data file is primarily intended for subsequent plotting to explore results.
 
 ## Running sPLS-DA for QTL segregation
 Running `psQTL_proc.py splsda` will generate results complementary to that seen when predicting Euclidean distance. Notably, it calculates the Balanced Error Rate (BER) in windows, and selects a minimal set of variants which maximise the ability to predict which group each sample belongs to. Several optional parameters exist for this, which include:
