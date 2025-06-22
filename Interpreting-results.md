@@ -78,7 +78,7 @@ In addition to the columns shared by all gene reports, this report contains addi
   - The maximum ED value of any variant within `--radius` of this gene.
 - num_exon / num_intron
   - The number of variants that occur within their respective regions of this gene.
-- exon_mean / 
+- exon_mean / intron_mean
   - The mean ED of variants that occur within their respective regions of this gene.
 - num_adjacent
   - The number of variants that occur within `--radius` of this gene (but are not overlapping the gene itself).
