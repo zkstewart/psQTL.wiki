@@ -114,7 +114,7 @@ In addition to the columns shared by all gene reports, this report contains addi
   - The number of 'call' variants and/or 'depth' CNVs that were *integrated* by sPLS-DA, and are overlapping any portion of the gene (i.e., intron or exon).
 
 ## Marker reports
-Marker reports, produced with `psQTL_post.py report -t markers`, instead focus on providing statistics associated with specific markers i.e., 'call' variants or 'depth' CNVs. These reports begin with the following columns:
+Marker reports, produced with `psQTL_post.py report -t markers`, instead focus on providing statistics associated with specific markers i.e., 'call' variants or 'depth' CNVs or any type of variant selected by sPLS-DA. These reports are made up of four columns, which include:
 
 - contig
   - The ID of the contig the marker is located within.
