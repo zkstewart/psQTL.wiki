@@ -1,4 +1,3 @@
-# psQTL_post.py
 This script has two modes which are detailed by asking for help information on the command-line.
 
 ```

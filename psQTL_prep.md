@@ -1,5 +1,3 @@
-# psQTL_prep.py
-
 This script has several modes which are detailed by asking for help information on the command-line.
 
 `python psQTL_prep.py -h`

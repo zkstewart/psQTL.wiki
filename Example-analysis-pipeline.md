@@ -113,4 +113,30 @@ However, by omitting the `--ed` argument, we've only been visualising one type o
 We might also want to consult the data in `psQTL_call.[alleles / inheritance / genotypes]_ed.tsv.gz` or `psQTL_depth.ed.tsv.gz` to pick out the variants that segregate most strongly in this QTL. The reporting module can help facilitate this.
 
 ## Reporting
-Reporting is implemented, but wiki documentation is still forthcoming!
+Based on our plots, we've theoretically identified a region that we're interested in on `chr2` from 3.8 Mbp to 4.2 Mbp. We can generate a report table indicating the genes located within this region as rows, and their proximity to segregating SNPs like:
+
+```
+python /location/of/psQTL_post.py report -d psqtl_analysis \
+    -m ed-call -t genes \
+    -o report1.png
+```
+
+We can report on candidate genes and their proximity to potentially segregating CNVs like:
+
+```
+python /location/of/psQTL_post.py report -d psqtl_analysis \
+    -m ed-depth -t genes \ # switched ed-call to ed-depth
+    -o report2.png
+```
+
+Or for candidate genes and their proximity to selected or integrated sPLS-DA features like:
+
+```
+python /location/of/psQTL_post.py report -d psqtl_analysis \
+    -m splsda -t genes \ # switched to splda
+    -o report3.png
+```
+
+We can of course change what type of ED statistic we're looking at just like we did when plotting by adding in the `--ed inheritance` or `--ed genotypes` option.
+
+And we can also switch `-t genes` for `-t markers` to generate a different table which makes each SNP or windowed region (in which CNVs were assesed) a row in the table. That might enable you to identify a relevant marker to focus on and potentially use for genomic selection. To do so, you'll likely want to consult your VCF file in a more manual capacity, as this stage is outside of the scope of psQTL (at least for now).
