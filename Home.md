@@ -27,9 +27,7 @@ psQTL runs a *per-sample segregant analysis* (PSA; also known as ISA or *individ
 # What to find in this Wiki
 Refer to the [Installing psQTL](https://github.com/zkstewart/psQTL/wiki/Installing-psQTL) page for a detailed run-through of psQTL's installation.
 
-Refer to the [Using psQTL](https://github.com/zkstewart/psQTL/wiki/Using-psQTL) page for a detailed overview of each psQTL function.
-
-Refer to the [Important parameters](https://github.com/zkstewart/psQTL/wiki/Important-parameters) page for a deeper dive on a number of psQTL parameters and their impact on your analysis.
+Refer to the [Using psQTL](https://github.com/zkstewart/psQTL/wiki/Using-psQTL) page for a detailed overview of each psQTL function. This page breaks down into subpages for each of the three parts of the psQTL pipeline ordered from `psQTL_prep.py`, to `psQTL_proc.py`, and finishing with `psQTL_post.py`
 
 Refer to the [Interpreting results](https://github.com/zkstewart/psQTL/wiki/Interpreting-results) page for an overview on how to interpret the plots that psQTL generates with examples.
 
