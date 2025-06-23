@@ -63,7 +63,7 @@ options:
 
 `-m` controls what type of measurements we want to visualise or report, specifically referring to ED measurements or sPLS-DA values. Note that these statistics were generated independently for the 'call' and/or 'depth' variants; by specifying `-i call depth -m ed splsda` you will plot each pairwise combination of results i.e., the ED values for `call` and `depth` datasets, as well as the sPLS-DA results for the `call` and `depth` datasets.
 
-`-p` is used to indicate which plot types you want to produce, with one, some, or all values being able to be specified for a single plot e.g., `-p line scatter coverage genes`. Refer to the [Using psQTL](https://github.com/zkstewart/psQTL/wiki/Using-psQTL#plotting-results) page for more details.
+`-p` is used to indicate which plot types you want to produce, with one, some, or all values being able to be specified for a single plot e.g., `-p line scatter coverage genes`. Refer to the [Interpreting results](https://github.com/zkstewart/psQTL/wiki/Interpreting-results) page for examples and details.
 
 `-s` allows you to choose whether you want to produce a Circos or horizontal plot representation of the same underlying data.
 
