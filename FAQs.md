@@ -32,3 +32,10 @@ psQTL operates agnostically to sequencing technology type, and as such any type 
 Specifically, when using `psQTL_prep.py depth`, you may want to change the `--windowSize` value from its default of `1000` to something better suited to your sequencing. For exome sequencing, having a window size loosely based on the average length of a gene (introns included) may better capture meaningful differences in copy numbers; in such a case, `--windowSize 10000` might be a good choice. Likewise for DArT sequencing, the average expected spacing between each restriction enzyme site may help to inform your chosen window size.
 
 If you find yourself unsure, don't worry. Just try the default option first, and if your CNV output results look a bit messy, try adding a zero onto your window size and re-run psQTL to see if that makes more sense of your data.
+
+# How does psQTL handle missing data?
+psQTL recognises missing data in the `GT` field of a VCF as being denoted by a `.`. It will treat partially missing (e.g., `0/.`) as being fully missing.
+
+When plotting or reporting Euclidean distance results with `psQTL_post.py`, the `--missing` value allows you to choose to filter out SNPs or CNVs which have a missing sample number exceeding that percentage threshold.
+
+sPLS-DA is more strict as it does not tolerate missing data. Hence, any amount of missing data at a site will result in its filtration.
