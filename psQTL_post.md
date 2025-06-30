@@ -52,6 +52,8 @@ options:
   --wma WMASIZE         LINE PLOT: optionally, specify the number of previous values to consider during weighted moving average calculation (default: 5)
   --coverageSamples COVERAGESAMPLES [COVERAGESAMPLES ...]
                         COVERAGE PLOT: Optionally, specify one or more samples to plot coverage data as individual lines; these samples will be omitted from the group values
+  --highlights HIGHLIGHTS [HIGHLIGHTS ...]
+                        Optionally, specify plotted regions to highlight using the same format as --regions; these regions will have an opaque background colour used to indicate their location(s).
   --width WIDTH         Optionally, specify the total output plot width (default: calculated internally with 5 per region for horizontal or a flat value of 8 for circos)
   --height HEIGHT       Optionally, specify the output plot height (default: calculated internally with 5 per plot type for horizontal or a flat value of 8 for circos)
   --space AXISSPACE     CIRCOS PLOT: Optionally, specify the space (in degrees) to allow for the Y-axis labels in the top centre of the plot (default: 10)
@@ -78,6 +80,8 @@ options:
 `--space` is used when producing a Circos plot, and controls how much space (in degrees) is left for Y-axis labels. You might increase this from the default of `10` if you find that your Y-axis labels are overlapping the data portion of your plot.
 
 `--regions` is used to indicate specific genomic regions you wish to visualise; not specifying any values here will result in the entire genome being visualised. One or more genomic regions can be specified in `chromosome:start-end` format, with the `chromosome` value expected to refer to contigs identified within the genome FASTA file as input with the `-f` parameter.
+
+`--highlights` is used to indicate specific genomic regions you want to highlight. Values are input in the same way as `--regions`, with the indicated region being given an opaque orange-yellow background to allow for visual demarcation of important sections within larger regions.
 
 `--coverageSamples` is used only when you are producing a `coverage` plot with the `-p` parameter. Up to three samples can have their median-normalised read coverage visualised as individual lines in this plot. The remaining members of each group will have their coverage values visualised as a kind of "moving boxplot" with a median line and Q1 and Q3 margins indicated with shading. Note that the samples input to `--coverageSamples` are **not otherwise included in their group coverage values**. This can let you identify how particular samples might deviate from the rest of their group. However, it is primarily intended for plotting the two parents which may let you identify where each group may be inheriting their CNV(s) from.
 
