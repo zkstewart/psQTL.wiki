@@ -39,3 +39,6 @@ psQTL recognises missing data in the `GT` field of a VCF as being denoted by a `
 When plotting or reporting Euclidean distance results with `psQTL_post.py`, the `--missing` value allows you to choose to filter out SNPs or CNVs which have a missing sample number exceeding that percentage threshold.
 
 sPLS-DA is more strict as it does not tolerate missing data. Hence, any amount of missing data at a site will result in its filtration.
+
+# My population is from a selfed organism. How do I input that with --parents?
+You can input the same sample twice like `--parents sample12 sample12` to indicate selfing, and any relevant parts of the psQTL code will handle it appropriately.
