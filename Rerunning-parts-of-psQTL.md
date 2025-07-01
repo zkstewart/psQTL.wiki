@@ -22,6 +22,8 @@ If you've changed your metadata, all the results from `psQTL_proc.py` onwards wi
 - Remove the `splsda` subfolder or just wipe its contents.
 - Re-run `psQTL_prep.py initialise -d /location/of/your/working/directory --meta yourNewMetadataFile.tsv` to provide psQTL with the new metadata file.
 
+Note that you should change the file name of your metadata file, or else psQTL will not recognise that the metadata needs to be updated.
+
 After doing this, you can rerun whatever `psQTL_proc.py` commands you previously performed and you'll have an analysis folder set up for your data.
 
 # Changing your window size
