@@ -55,7 +55,7 @@ All ED values are reported after power transformation.
 Gene reports, produced with `psQTL_post.py report -t genes`, provide a gene-centric way of summarising useful statistics. These reports begin with the following columns:
 
 - gene_id
-  - The ID of the *gene*, as derived from the input GFF3 provides through the `-a` argument.
+  - The ID of the *gene*, as derived from the input GFF3 provided through the `-a` argument.
   - Note that psQTL chooses to focus on the *longest mRNA sequence* for a gene model, if multiple splice isoforms exist. Hence, the ID of the *gene* is actually the ID of the ***representative mRNA model***.
 - contig
   - The ID of the contig that gene is annotated on.
@@ -83,7 +83,7 @@ In addition to the columns shared by all gene reports, this report contains addi
 - num_adjacent
   - The number of variants that occur within `--radius` of this gene (but are not overlapping the gene itself).
 - adjacent_mean
-  - The mean ED of variants that occur within `--radius` of this gene.
+  - The mean ED of variants that occur within `--radius` of this gene (but are not overlapping the gene itself).
 
 ### 'ed-depth' gene report
 In addition to the columns shared by all gene reports, this report contains additional columns, including:
@@ -93,13 +93,13 @@ In addition to the columns shared by all gene reports, this report contains addi
 - max_ED_within_radius
   - The maximum ED value of any CNV within `--radius` of this gene.
 - num_overlapping
-  - The number of CNVs that overlap any length of this gene model.
+  - The number of CNVs that overlap any length of this gene model (intron or exon).
 - overlapping_mean
-  - The mean ED of CNVs that overlap any length of this gene model.
+  - The mean ED of CNVs that overlap any length of this gene model (intron or exon).
 - num_adjacent
   - The number of CNVs that occur within `--radius` of this gene (but are not overlapping the gene itself).
 - adjacent_mean
-  - The mean ED of CNVs that occur within `--radius` of this gene.
+  - The mean ED of CNVs that occur within `--radius` of this gene (but are not overlapping the gene itself).
 
 ### 'splsda' gene report
 In addition to the columns shared by all gene reports, this report contains additional columns, including:
@@ -107,11 +107,11 @@ In addition to the columns shared by all gene reports, this report contains addi
 - num_adjacent_call_selected / num_adjacent_depth_selected
   - The number of 'call' variants and/or 'depth' CNVs that were *selected* by sPLS-DA, and are found within `--radius` of this gene (but are not overlapping the gene itself).
 - num_overlapping_call_selected / num_overlapping_depth_selected
-  - The number of 'call' variants and/or 'depth' CNVs that were *selected* by sPLS-DA, and are overlapping any portion of the gene (i.e., intron or exon).
+  - The number of 'call' variants and/or 'depth' CNVs that were *selected* by sPLS-DA, and are overlapping any portion of the gene (intron or exon).
 - num_adjacent_integrated_selected
   - The number of 'call' variants and/or 'depth' CNVs that were *integrated* by sPLS-DA, and are found within `--radius` of this gene (but are not overlapping the gene itself).
 - num_overlapping_integrated_selected
-  - The number of 'call' variants and/or 'depth' CNVs that were *integrated* by sPLS-DA, and are overlapping any portion of the gene (i.e., intron or exon).
+  - The number of 'call' variants and/or 'depth' CNVs that were *integrated* by sPLS-DA, and are overlapping any portion of the gene (intron or exon).
 
 ## Marker reports
 Marker reports, produced with `psQTL_post.py report -t markers`, instead focus on providing statistics associated with specific markers i.e., 'call' variants or 'depth' CNVs or any type of variant selected by sPLS-DA. These reports are made up of four columns, which include:
@@ -125,4 +125,4 @@ Marker reports, produced with `psQTL_post.py report -t markers`, instead focus o
   - If run with `-m splsda`, this will indicate whether the feature was selected from the `call` dataset or the `depth` dataset, or if it was chosen as an `integrated` feature.
 - nearest_gene
   - The ID of the gene this marker either 1) occurs within, or is 2) most proximally within `--radius` distance of.
-  - If ties occur, both gene IDs are listed.
+  - If ties occur, both gene IDs are listed with '; ' separation.
