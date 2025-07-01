@@ -126,3 +126,18 @@ Marker reports, produced with `psQTL_post.py report -t markers`, instead focus o
 - nearest_gene
   - The ID of the gene this marker either 1) occurs within, or is 2) most proximally within `--radius` distance of.
   - If ties occur, both gene IDs are listed with '; ' separation.
+
+# sPLS-DA extra file interpretation
+The integrative sPLS-DA step will produce one additional file which is not plotted or reported on elsewhere, and is solely for manual inspection. This is the `psQTL_integrative.predictions.tsv` file, which you can find within the `splsda` subfolder of your working directory.
+
+This file is formatted with the following columns:
+- samples
+  - This column does not have a header; it lists the sample identifiers.
+- group1 / group2
+  - Shows the predicted *dummy variables* that sPLS-DA uses. In simple terms, larger positive values here reflect greater confidence in the sPLS-DA prediction that it belongs to one group or the other.
+- predicted_group
+  - Indicates whether the `group1` or `group2` column had the greater positive value, hence giving sPLS-DA's prediction of the sample's group.
+- true_group
+  - Indicates the actual group that your sample belongs to, according to the metadata file you input when running psQTL.
+
+This file may be useful for interrogating your phenotyping efforts. For example, if you notice some of your samples being misclassified by sPLS-DA, that could reflect a failing of sPLS-DA to correctly classify your sample ***or*** it could reflect potential error in your phenotyping. This should only be relevant for you to inspect if your phenotype is difficult to measure accurately and you suspect you may have issues with this.
