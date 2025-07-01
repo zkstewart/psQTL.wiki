@@ -127,7 +127,22 @@ Marker reports, produced with `psQTL_post.py report -t markers`, instead focus o
   - The ID of the gene this marker either 1) occurs within, or is 2) most proximally within `--radius` distance of.
   - If ties occur, both gene IDs are listed with '; ' separation.
 
-# sPLS-DA extra file interpretation
+# sPLS-DA results interpretation
+First, see the [About segregation statistics](https://github.com/zkstewart/psQTL/wiki/About-segregation-statistics#sPLS-DA-for-QTL-segregation) page for an initial primer on the statistics underlying sPLS-DA analysis.
+
+## Balanced Accuracy
+For practical purposes, think of the Balanced Accuracy (BA) as referring to the ability for sPLS-DA to predict the group labels (`group1` or `group2`) of your samples, as a value from 0 (0% prediction success; complete inability to discern groups) to 1 (100% prediction success; it got every sample predicted perfectly).
+
+This statistic is calculated within local regions of the genome without making use of *sparse feature selection*, which means that every single SNP or CNV within the window is used as part of the prediction process. This statistic is thus useful for finding regions in your genome where QTLs may occur, and to guide your investigation of candidates genes within these regions.
+
+## Selected features
+The features selected by sPLS-DA occur at the end of the windowed analysis, where we employ *sparse feature selection* to pick out SNPs and/or CNVs that, practically, may be useful markers for genomic selection but **do not necessarily indicate that one candidate region is "more important" than another**.
+
+The reason is that *sparse feature selection* will avoid choosing "redundant" features. For example, consider a scenario where two QTLs occur in a genome, and the SNPs that occur there perfectly segregate between groups; `group1` has a homozygous reference `0/0` and `group2` has a homozygous variant `1/1`. In this scenario, both regions are obvious QTLs which likely influence the phenotype. However, these features are "redundant" when it comes to predicting whether a sample belongs to `group1` or `group2`. As such, the sPLS-DA process will only *choose* or *select* one of these.
+
+Because of this, it is important to keep in mind what the feature selection is trying to accomplish. The method doesn't guarantee that each and every QTL will have a feature selected in or nearby the QTL. Thus, selected features should only be expected to 1) identify the largest effect major QTL, and 2) choose a marker that is linked to that QTL.
+
+## Integrative predictions
 The integrative sPLS-DA step will produce one additional file which is not plotted or reported on elsewhere, and is solely for manual inspection. This is the `psQTL_integrative.predictions.tsv` file, which you can find within the `splsda` subfolder of your working directory.
 
 This file is formatted with the following columns:
