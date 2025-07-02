@@ -67,7 +67,7 @@ options:
 
 `-p` is used to indicate which plot types you want to produce, with one, some, or all values being able to be specified for a single plot e.g., `-p line scatter coverage genes`. Refer to the [Interpreting results](https://github.com/zkstewart/psQTL/wiki/Interpreting-results) page for examples and details.
 
-`-s` allows you to choose whether you want to produce a Circos or horizontal plot representation of the same underlying data.
+`-s` allows you to choose whether you want to produce a `circos` or `horizontal` plot representation of the same underlying data.
 
 `--ed` controls which ED result you want to visualise or report on. You can choose to assess the results from the standard `alleles` ED formula (which is the default option if unspecified), the alternative `genotypes` ED formula, or, if you've run with `--parents` during `psQTL_proc.py` you can instead choose the `inheritance` ED results. Refer to the [About segregation statistics](https://github.com/zkstewart/psQTL/wiki/About-segregation-statistics) page for more details of these statistics.
 
@@ -78,6 +78,8 @@ options:
 `--wma` is used to control the **Weighted Moving Average** value for smoothing the line plot, with a default value of `5`. *Decreasing* this value towards `0` will decrease the amount of smoothing, while *increasing* the value will give the line more smoothing. Line smoothing can be useful both for visual clarity in the plot, as well as to identify genomic regions where the segregation statistic is consistently high or low. This helps to minimise the impact of data variability and potentially clarify where QTL regions are *really* occurring.
 
 `--space` is used when producing a Circos plot, and controls how much space (in degrees) is left for Y-axis labels. You might increase this from the default of `10` if you find that your Y-axis labels are overlapping the data portion of your plot.
+
+`--width` and `--height` are used to control the plot dimensions when producing horizontal plots; these variables do not currently affect `-s circos` plots. Values are given in inches akin to how ggplot2 in R operates.
 
 `--regions` is used to indicate specific genomic regions you wish to visualise; not specifying any values here will result in the entire genome being visualised. One or more genomic regions can be specified in `chromosome:start-end` format, with the `chromosome` value expected to refer to contigs identified within the genome FASTA file as input with the `-f` parameter.
 
