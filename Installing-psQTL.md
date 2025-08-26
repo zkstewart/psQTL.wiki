@@ -70,7 +70,7 @@ As a collection of Python scripts, you do not need to compile the software.
 
 # Validating psQTL installation
 
-At this point, psQTL should be available to run. You can check this by requesting help information from each BINge script. To begin, do the below:
+At this point, psQTL should be available to run. You can check this by requesting help information from each psQTL script. To begin, do the below:
 
 ```
 cd psQTL
