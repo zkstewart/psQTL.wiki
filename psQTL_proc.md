@@ -56,7 +56,13 @@ options:
   -v, --version         show program's version number and exit
   --threads THREADS     Optionally, specify the number of threads to use when running sPLS-DA analyses (default: 1)
   --splsdaWindowSize SPLSDAWINDOWSIZE
-                        Optionally, specify the window size that sPLS-DA will be run within (recommended: 100000)
+                        Optionally, specify the window size that sPLS-DA will be run within (recommended:
+                        100000, unless --windowSizeIsSNPs is set, in which case you should lower this
+                        according to some division of the number of variants you expect to find in each
+                        chromosome or contig)
+  --windowSizeIsSNPs    Optionally, provide this flag to indicate that the value given to
+                        --splsdaWindowSize is the number of SNPs to include in each window,
+                        rather than the length in base pairs
   --maf MAFFILTER       Optionally, specify the Minor Allele Frequency to filter variants by prior to sPLS-DA analysis (recommended: 0.05; equivalent to 5 percent MAF)
   --ber BERFILTER       Optionally, specify the Balanced Error Rate to select variants during sPLS-DA analysis (recommended: 0.4)
   --maxiters MAXITERATIONS
@@ -73,3 +79,7 @@ options:
 `--maxiters` and `--nrepeat` control techniques that sPLS-DA uses to obtain more robust results. They both have suitable defaults if you do not specify this argument. They are used during cross-fold validation of group prediction results, and having higher values here will generally gives your results more robustness. This is a tradeoff against time, as increasing either value will have a major impact on the time to complete the sPLS-DA analysis.
 
 `--splsdaWindowSize` is different than the `--windowSize` as seen in `psQTL_prep.py`. It is used to specify the window size within which SNPs or CNVs will be assessed. The default value of `100000` is intended to group multiple SNPs or multiple CNVs together for combined analysis when assuming that defaults were using during `psQTL_prep.py`. If you did not use the default `--windowSize` during `psQTL_prep.py`, you should set `--splsdaWindowSize` to be equal to or larger than the `--windowSize` value.
+
+`--windowSizeIsSNPs` interacts with the `--splsdaWindowSize` parameter. It modifies the number given to `--splsdaWindowSize` such that it will define the length of each window by the number of variants (call SNPs or depth CNVs), rather than the length in base pairs. This could be useful for non-uniform sequencing technologies (e.g., exome or restriction enzyme-based approaches).
+
+For both `--splsdaWindowSize` and `--windowSizeIsSNPs`, note that psQTL may tweak the exact value given so as to ensure that each window is of an approximately equal size. As a toy example, on a contig of 100 bp in length, if you specify `--splsdaWindowSize 99` you would normally end up with two windows: one with length 99 bp, and another with length 1 bp. This may lead to biases in the statistics presented for the shorter window length. Instead, psQTL will recognise that, based on the provided window length value, we are going to end up with two windows and will ensure that both windows are 50 bp in length to mitigate any bias.
