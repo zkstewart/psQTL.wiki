@@ -118,7 +118,7 @@ Based on our plots, we've theoretically identified a region that we're intereste
 ```
 python /location/of/psQTL_post.py report -d psqtl_analysis \
     -m ed-call -t genes \
-    -o report1.png
+    -o report1.tsv
 ```
 
 We can report on candidate genes and their proximity to potentially segregating CNVs like:
@@ -126,7 +126,7 @@ We can report on candidate genes and their proximity to potentially segregating 
 ```
 python /location/of/psQTL_post.py report -d psqtl_analysis \
     -m ed-depth -t genes \ # switched ed-call to ed-depth
-    -o report2.png
+    -o report2.tsv
 ```
 
 Or for candidate genes and their proximity to selected or integrated sPLS-DA features like:
@@ -134,7 +134,7 @@ Or for candidate genes and their proximity to selected or integrated sPLS-DA fea
 ```
 python /location/of/psQTL_post.py report -d psqtl_analysis \
     -m splsda -t genes \ # switched to splda
-    -o report3.png
+    -o report3.tsv
 ```
 
 We can of course change what type of ED statistic we're looking at just like we did when plotting by adding in the `--ed inheritance` or `--ed genotypes` option.
