@@ -42,3 +42,6 @@ sPLS-DA is more strict as it does not tolerate missing data. Hence, any amount o
 
 # My population is from a selfed organism. How do I input that with --parents?
 You can input the same sample twice like `--parents sample12 sample12` to indicate selfing, and any relevant parts of the psQTL code will handle it appropriately.
+
+# Can I input .gz files?
+When it comes to genome FASTA and GFF3 files, or a VCF you have produced yourself, they can be input as-is or as a gzip'd (or bgzip'd) file. Files produced by psQTL are generally gzip'd by default, and psQTL expects them to remain how they were created. In other words, if you want to unzip an intermediate file and inspect it manually in a decompressed state, make a copy of the file elsewhere first.
