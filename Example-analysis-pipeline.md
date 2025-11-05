@@ -14,7 +14,7 @@ picard MarkDuplicates I=sample1.sorted.bam O=sample1.sorted.md.bam M=sample1.md_
 bamtools index sample1.sorted.md.bam
 ```
 
-Afer doing this for all of your samples, you next want to format a metadata file for the analysis. As detailed [earlier](#formatting-a-metadata-file) this file should be **tab-delimited** with **two columns** and **no header**. The left column indicates your sample IDs, and the right indicates which of two groups it belongs to. Note that the sample ID should be the same as your BAM files, just with the suffix removed. So for example, if your file is `sample1.sorted.md.bam` then your sample ID is `sample1` and your suffix is `.sorted.md.bam`.
+Afer doing this for all of your samples, you next want to format a metadata file for the analysis. This file should be **tab-delimited** with **two columns** and **no header**. The left column indicates your sample IDs, and the right indicates which of two groups it belongs to. Note that the sample ID should be the same as your BAM files, just with the suffix removed. So for example, if your file is `sample1.sorted.md.bam` then your sample ID is `sample1` and your suffix is `.sorted.md.bam`.
 
 ```
 sample1	group1
