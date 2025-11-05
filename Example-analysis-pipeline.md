@@ -101,6 +101,7 @@ python /location/of/psQTL_post.py plot -d psqtl_analysis \
     -i call depth -m ed splsda
     -p line scatter coverage genes -s horizontal \
     -f /location/of/genome.fasta \
+    --regions chr2:3800000-4200000 \
     -o plot2.png
 ```
 
