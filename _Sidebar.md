@@ -1,4 +1,5 @@
 * [psQTL Wiki Home](Home)
+* [Prerequisites](Prerequisites)
 * [Installing psQTL](Installing-psQTL)
 * [Using psQTL](Using-psQTL)
     * [psQTL_prep.py](psQTL_prep)
