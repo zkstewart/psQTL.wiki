@@ -1,3 +1,9 @@
+The command-line usage shown here assumes Option 2 was used to obtain the software, as described at the [Installing psQTL](https://github.com/zkstewart/psQTL/wiki/Installing-psQTL) page. Note that program invocation is different if you obtain psQTL through conda, dropping the initial `python` and the `.py` file suffix.
+
+For example, `python psQTL_prep.py -h` becomes `psQTL_prep -h`. Keep this in mind when reading the following instructions.
+
+# psQTL_prep
+
 This script has several modes which are detailed by asking for help information on the command-line.
 
 `python psQTL_prep.py -h`

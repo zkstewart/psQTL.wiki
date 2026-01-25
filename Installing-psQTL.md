@@ -22,7 +22,7 @@ psQTL_proc -h
 psQTL_post -h
 ```
 
-This differs to how you run psQTL when obtaining it as demonstrated in option 2 below, where the psQTL scripts must be invoked as `python psQTL_prep.py -h` for example. Note that elsewhere in this documentation, the method of invoking psQTL using Python is shown. You should adapt any commands to account for this change.
+This differs to how you run psQTL when obtaining it as demonstrated in option 2 below, where the psQTL scripts must be invoked as `python psQTL_prep.py -h` for example. If you see this method of invocation being used anywhere in this documentation, you should adapt any commands to account for this change.
 
 # Option 2: Manually set up a conda environment for psQTL
 ## Option 2.1: Create conda environment
@@ -75,14 +75,16 @@ You should see a message which begins with:
 
 `usage: psQTL_prep.py [-h] [-v] {initialise,init,depth,call,view} ...`
 
-Note: you may see the warning message `UserWarning: pkg_resources is deprecated as an API.`; other than being a slight nuisance, it is not a problem with psQTL and will not affect its operations.
-
 You should also test the other two psQTL scripts to check that they show help information:
 
 ```
 python psQTL_proc.py -h
 python psQTL_post.py -h
 ```
+
+Note 1: you may see the warning message `UserWarning: pkg_resources is deprecated as an API.`; other than being a slight nuisance, it is not a problem with psQTL and will not affect its operations.
+
+Note 2: when obtaining the software using option 2, you must invoke the psQTL scripts using python as e.g., `python /location/of/psQTL/psQTL_prep.py` rather than `psQTL_prep` as you would do for option 1. Aside from the difference in program invocation, everything else behaves identically.
 
 # Anything else?
 
