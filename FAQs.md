@@ -33,6 +33,9 @@ Specifically, when using `psQTL_prep.py depth`, you may want to change the `--wi
 
 If you find yourself unsure, don't worry. Just try the default option first, and if your CNV output results look a bit messy, try adding a zero onto your window size and re-run psQTL to see if that makes more sense of your data.
 
+# Can I re-run psQTL with different metadata?
+Yes. Provide the new metadata file to `psQTL_proc.py` with `--meta`, and the results will be stored in a new analysis run alongside your original results. You don't need to repeat any `psQTL_prep.py` steps. See the [Rerunning parts of psQTL](https://github.com/zkstewart/psQTL/wiki/Rerunning-parts-of-psQTL#changing-your-metadata) page for details.
+
 # How does psQTL handle missing data?
 psQTL recognises missing data in the `GT` field of a VCF as being denoted by a `.`. It will treat partially missing (e.g., `0/.`) as being fully missing.
 

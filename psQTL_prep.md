@@ -22,7 +22,7 @@ positional arguments:
     initialise (init)   Initialise a working directory for the psQTL pipeline
     depth               Generate samtools depth files per sample
     call                Call variants per sample
-    view                View the metadata of an analysis directory
+    view                View the inputs and analysis runs of a working directory (equivalent to psQTL_view.py)
 
 options:
   -h, --help            show this help message and exit
@@ -42,7 +42,8 @@ options:
   -d WORKINGDIRECTORY   Specify the location where the analysis is being performed
   -v, --version         show program's version number and exit
   --meta METADATAFILE   Optionally, specify the location of a metadata TSV file containing two columns indicating 1)
-                        sample ID and 2) the group it belongs to
+                        sample ID and 2) the group it belongs to; this will be the default metadata for psQTL_proc.py
+                        and psQTL_post.py, which can alternatively be given metadata with their own --meta argument
   --vcf VCFFILE         Optionally, specify a VCF file containg per-sample variant calls that you have already
                         produced
   --fvcf FILTEREDVCFFILE
@@ -62,6 +63,8 @@ options:
   --qual QUALFILTER     Optionally, specify the QUAL value that variants must equal or exceed to be included in the
                         final VCF file (recommended: 30.0)
 ```
+
+`--meta` is optional. Variant calling and CNV prediction don't depend on how your samples are grouped, so metadata is only needed from `psQTL_proc.py` onwards. If you provide it here, it becomes the default metadata used by `psQTL_proc.py` and `psQTL_post.py`; you can always give those scripts a different metadata file with their own `--meta` argument. See the [Rerunning parts of psQTL](https://github.com/zkstewart/psQTL/wiki/Rerunning-parts-of-psQTL#changing-your-metadata) page for more details.
 
 `--vcf` and `--fvcf` provide the ability to input your own VCF file with variant calling results e.g., from GATK, freebayes, or whichever your tool of choice is. Specifying the file to `--vcf` allows you to use psQTL to perform a simple `QUAL` score filter of your data; in all likelihood you've done your own QC, and hence you should input your file through `--fvcf` to indicate that it is already ***f***iltered. 
 
@@ -148,7 +151,7 @@ Choosing a window size that potentially encompasses two of those features (i.e.,
 Otherwise, I would recommend you try running psQTL with a step-wise increase in the window size from `10000` to `100000` to see how that impacts your CNV segregation results.
 
 ## view
-The `depth` mode provides a helper functionality to obtain some simple metrics on your variant and CNV predictions.
+The `view` mode provides a helper functionality to obtain some simple metrics on your variant and CNV predictions, and to summarise the analysis runs produced by `psQTL_proc.py`. It is equivalent to running [psQTL_view.py](https://github.com/zkstewart/psQTL/wiki/psQTL_view), which can additionally show the details of a single analysis run.
 
 ```
 usage: psQTL_prep.py view [-h] -d WORKINGDIRECTORY [-v]
@@ -167,7 +170,7 @@ An example of its output is shown below.
 Working directory: /location/of/your/working/directory
 BAM files: [ ... ]
 
-# Metadata details:
+# Default metadata details:
 Metadata file: /location/of/your/metadata.tsv
 Group 1 samples (n=21): [ ... ]
 Group 2 samples (n=29): [ ... ]
@@ -191,7 +194,12 @@ Samples (n=70): [ ... ]
 Contigs (n=10): ['chr1', 'chr2', 'chr3', 'chr4', 'chr5', 'chr6', 'chr7', 'chr8', 'chr9', 'chr10']
 
 # Potential issues:
-VCF file may need to be set or generated before further analysis can proceed
+VCF file may need to be set or generated before 'call' analysis can proceed
+
+# Analysis runs:
+run1: group1 n=21, group2 n=29; metadata from '/location/of/your/metadata.tsv'; created 2026-10-16 22:43:44 [default]
+    ED: call (alleles, genotypes), depth | sPLS-DA: call, depth, integrative | post outputs: 3
+Use 'psQTL_view.py -d /location/of/your/working/directory --run <number>' to see the samples and outputs of a run
 
 Analysis viewing complete!
 Program completed successfully!
@@ -205,10 +213,11 @@ Some details to note include:
 
 The "Potential issues" can flag several possible problems in your analysis. Here, the warning is not problematic for us. We did not specify a `--vcf` option since we provided input directly to `--fvcf` instead. However, it can detail other potential problems which can include:
 
-- `Metadata file needs to be set before further analysis can proceed` indicates that you have not specified a `--meta` value during `psQTL_prep.py initialise` which will need to be rectified before continuing with the psQTL pipeline.
 - `Metadata only indicates two samples; analysis interpretation may be limited` warns you that looking for QTLs between only two segregating individuals will return results which are compromised.
-- `VCF file may need to be set or generated before further analysis can proceed` or `Depth file may need to be set or generated before further analysis can proceed` give warnings that small variant and CNV prediction data is lacking, with downstream analsis steps not able to work with 'call' or 'depth' data, respectively.
+- `VCF file may need to be set or generated before 'call' analysis can proceed` or `Depth file may need to be set or generated before 'depth' analysis can proceed` give warnings that small variant and CNV prediction data is lacking, with downstream analsis steps not able to work with 'call' or 'depth' data, respectively.
 - `VCF contigs (n=X) do not match depth contigs (n=Y)` may flag a potential discrepancy in the reference genome FASTA used for small variant and CNV prediction. If there are contigs in your reference genome which e.g., do not have any variants predicted, you can ignore this warning.
 - `<X> samples do not match <Y> samples` may flag discrepancies between the samples that occur in your VCF and VCF-*like* files, or between those files and your metadata.
   - psQTL is built to handle the use of subsetted metadata, such that your metadata has fewer samples listed than are found in your VCF or VCF*-like* files.
   - Alternatively, if samples are listed in your metadata which do not exist in your VCF or VCF*-like* files, you **should expect errors later on**.
+
+The "Analysis runs" section lists each grouping of samples that `psQTL_proc.py` has been run with. See the [psQTL_view](https://github.com/zkstewart/psQTL/wiki/psQTL_view) page for an explanation of this section.

@@ -12,7 +12,8 @@ This script has two modes which are detailed by asking for help information on t
 usage: psQTL_proc.py [-h] [-v] {ed,splsda} ...
 
 psQTL_proc.py processes VCF or VCF-like files containing variant or CNV predictions for samples belonging to two groups. The working directory is expected to have been 'initialise'd by psQTL_prep.py such
-that all necessary files have been validated and prepared for analysis.
+that all necessary files have been validated and prepared for analysis. Results are stored in an analysis run folder (e.g., 'runs/run1') specific to the metadata grouping, so you can re-run with different
+metadata without losing previous results.
 
 positional arguments:
   {ed,splsda}
@@ -24,17 +25,31 @@ options:
   -v, --version  show program's version number and exit
 ```
 
+## Analysis runs
+Segregation statistics depend on how your samples are grouped, so `psQTL_proc.py` stores its results in an **analysis run** folder within your working directory that is specific to one grouping of samples. The first run is `runs/run1`, the next is `runs/run2`, and so on. Each run folder contains a copy of the metadata it was created with (`metadata.tsv`), the ED files, an `splsda` subfolder, and a `post` subfolder that `psQTL_post.py` writes plots and reports into.
+
+Both modes accept two optional arguments for choosing which run to work in:
+
+`--meta` specifies a metadata file. If an existing run has exactly the same samples in each group, its results are reused or added to; otherwise, a new run is created. If you don't specify `--meta` or `--run`, the metadata given to `psQTL_prep.py initialise --meta` is used.
+
+`--run` specifies an existing run by its number, e.g., `--run 2` or `--run run2`.
+
+This means you can try out different groupings of your samples without having to redo anything from `psQTL_prep.py`, and without overwriting earlier results. See the [Rerunning parts of psQTL](https://github.com/zkstewart/psQTL/wiki/Rerunning-parts-of-psQTL#changing-your-metadata) page for an example, and use [psQTL_view](https://github.com/zkstewart/psQTL/wiki/psQTL_view) to see which runs exist.
+
 ## ed
 The `ed` mode calculates the Euclidean distance (ED) segregation statistic which measures how distinct the allele, genotype, or haplotype inheritance is between your two segregating populations. See the [About segregation statistics](https://github.com/zkstewart/psQTL/wiki/About-segregation-statistics) page for further details. Asking for help on the command-line will return:
 
 ```
-usage: psQTL_proc.py ed [-h] -d WORKINGDIRECTORY -i {call,depth} [{call,depth} ...] [-v] [--parents PARENTSAMPLES PARENTSAMPLES] [--considerIdentical]
+usage: psQTL_proc.py ed [-h] -d WORKINGDIRECTORY -i {call,depth} [{call,depth} ...] [--meta METADATAFILE] [--run RUN] [-v] [--parents PARENTSAMPLES PARENTSAMPLES] [--considerIdentical]
 
 options:
   -h, --help            show this help message and exit
   -d WORKINGDIRECTORY   Specify the location where the analysis is being performed
   -i {call,depth} [{call,depth} ...]
                         Specify one or both of 'call' and 'depth' to indicate which types of variants to process.
+  --meta METADATAFILE   Optionally, specify a metadata TSV file indicating the sample groups to analyse; results are stored in the analysis run matching these groups, with a new run being created if
+                        none match (default: the metadata given to psQTL_prep.py initialise)
+  --run RUN             Optionally, specify an existing analysis run to continue working in by its number (e.g., '2' or 'run2'), as an alternative to --meta
   -v, --version         show program's version number and exit
   --parents PARENTSAMPLES PARENTSAMPLES
                         Optionally, provide the names of the two parents used to generate the groups; this is used to apply an alternative form of ED which leverages the parents' genotypes to extract more
@@ -53,14 +68,17 @@ options:
 The `splsda` mode runs local sPLS-DA within windowed regions of each chromosome/contig. See the [About segregation statistics](https://github.com/zkstewart/psQTL/wiki/About-segregation-statistics) page for further details.
 
 ```
-usage: psQTL_proc.py splsda [-h] -d WORKINGDIRECTORY -i {call,depth} [{call,depth} ...] [-v] [--threads THREADS] [--splsdaWindowSize SPLSDAWINDOWSIZE] [--maf MAFFILTER] [--ber BERFILTER]
-                            [--maxiters MAXITERATIONS] [--nrepeat NUMREPEATS]
+usage: psQTL_proc.py splsda [-h] -d WORKINGDIRECTORY -i {call,depth} [{call,depth} ...] [--meta METADATAFILE] [--run RUN] [-v] [--threads THREADS] [--splsdaWindowSize SPLSDAWINDOWSIZE]
+                            [--windowSizeIsSNPs] [--maf MAFFILTER] [--ber BERFILTER] [--maxiters MAXITERATIONS] [--nrepeat NUMREPEATS]
 
 options:
   -h, --help            show this help message and exit
   -d WORKINGDIRECTORY   Specify the location where the analysis is being performed
   -i {call,depth} [{call,depth} ...]
                         Specify one or both of 'call' and 'depth' to indicate which types of variants to process.
+  --meta METADATAFILE   Optionally, specify a metadata TSV file indicating the sample groups to analyse; results are stored in the analysis run matching these groups, with a new run being created if
+                        none match (default: the metadata given to psQTL_prep.py initialise)
+  --run RUN             Optionally, specify an existing analysis run to continue working in by its number (e.g., '2' or 'run2'), as an alternative to --meta
   -v, --version         show program's version number and exit
   --threads THREADS     Optionally, specify the number of threads to use when running sPLS-DA analyses (default: 1)
   --splsdaWindowSize SPLSDAWINDOWSIZE

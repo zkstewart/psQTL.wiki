@@ -48,7 +48,7 @@ To calculate the Euclidean distance (ED) between the two groups' small variant c
 
 `python /location/of/psQTL_proc.py ed -i call -d psqtl_analysis`
 
-That will produce the `psQTL_call.alleles_ed.tsv.gz` and `psQTL_call.genotypes_ed.tsv.gz` files within your analysis directory which contain raw ED values for each variant in your VCF file.
+psQTL will tell you that it has created an *analysis run* called `run1`. This is a folder at `psqtl_analysis/runs/run1` which holds all of the results for the metadata grouping you're using, and it will produce the `psQTL_call.alleles_ed.tsv.gz` and `psQTL_call.genotypes_ed.tsv.gz` files within it which contain raw ED values for each variant in your VCF file.
 
 We could instead run the command like below by specifying two parent which are contained in our VCF file:
 
@@ -70,7 +70,7 @@ Other statistics that may be of benefit are the Balanced Accuracy (BA) and featu
 
 If you only want to run it for either 'call' or 'depth', you can accomplish that by only specifying `-i call` or `-i depth`, respectively. However, using both `-i call depth` will perform an additional sPLS-DA step which is of benefit.
 
-This will produce several files in the `psqtl_analysis/splsda` directory, and can be plotted in subsequent steps.
+This will produce several files in the `psqtl_analysis/runs/run1/splsda` directory, and can be plotted in subsequent steps.
 
 # Post-processing
 ## Plotting
@@ -85,6 +85,8 @@ python /location/of/psQTL_post.py plot -d psqtl_analysis \
     -f /location/of/genome.fasta \
     -o plot.png
 ```
+
+Since we've given just a file name to `-o`, the plot will be written into the `post` folder of our analysis run i.e., `psqtl_analysis/runs/run1/post/plot.png`. You could instead give a full path to write it somewhere else.
 
 Note that we're plotting the data circularly (`-s circos`) as this will give us the obligatory "pretty publication plot" and also happens to be a good option for densely presenting data.
 
@@ -140,4 +142,17 @@ python /location/of/psQTL_post.py report -d psqtl_analysis \
 
 We can of course change what type of ED statistic we're looking at just like we did when plotting by adding in the `--ed inheritance` or `--ed genotypes` option.
 
+## Trying a different grouping of samples
+Suppose you later realise that a few samples were phenotyped incorrectly, or you want to look at only a subset of your population. You can make a new metadata file and run `psQTL_proc.py` with it, without repeating any of the `psQTL_prep.py` steps:
+
+```
+python /location/of/psQTL_proc.py ed -i call depth -d psqtl_analysis --meta revised_metadata.tsv
+python /location/of/psQTL_proc.py splsda -i call depth -d psqtl_analysis --meta revised_metadata.tsv --threads 12
+```
+
+psQTL will tell you it has created `run2` for these results, and everything in `run1` is left as it was. When plotting or reporting, add `--run 2` (or `--meta revised_metadata.tsv`) to work with the new results, or `--run 1` to go back to the original ones. You can see a summary of your runs at any time with:
+
+`python /location/of/psQTL_view.py -d psqtl_analysis`
+
+## More reporting options
 And we can also switch `-t genes` for `-t markers` to generate a different table which makes each SNP or windowed region (in which CNVs were assesed) a row in the table. That might enable you to identify a relevant marker to focus on and potentially use for genomic selection. To do so, you'll likely want to consult your VCF file in a more manual capacity, as this stage is outside of the scope of psQTL (at least for now).

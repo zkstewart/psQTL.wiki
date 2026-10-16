@@ -5,6 +5,7 @@
     * [psQTL_prep.py](psQTL_prep)
     * [psQTL_proc.py](psQTL_proc)
     * [psQTL_post.py](psQTL_post)
+    * [psQTL_view.py](psQTL_view)
 * [Interpreting results](Interpreting-results)
 * [About the segregation statistics](About-segregation-statistics)
 * [Example analysis pipeline](Example-analysis-pipeline)
